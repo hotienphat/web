@@ -1531,8 +1531,8 @@ body.light-theme .card-nfc-chip {
 #about-section {
   position: relative;
   overflow: hidden;
-  padding-top: clamp(1rem, 2.5vh, 2rem);
-  padding-bottom: 56px;
+  padding-top: clamp(4.75rem, 8vh, 5.5rem);
+  padding-bottom: 64px;
   box-sizing: border-box;
 }
 
@@ -1548,15 +1548,16 @@ body.light-theme .card-nfc-chip {
 
 .about-grid {
   display: grid;
-  grid-template-columns: clamp(260px, 24vw, 360px) 1fr;
+  grid-template-columns: minmax(300px, clamp(300px, 28vw, 380px)) 1fr;
   gap: clamp(1.5rem, 3vw, 3.5rem);
   align-items: center;
 }
 
 .avatar-circle-wrapper {
   position: relative;
-  width: clamp(250px, 28vh, 360px);
-  height: clamp(250px, 28vh, 360px);
+  width: clamp(300px, min(28vw, 44vh), 380px);
+  height: clamp(300px, min(28vw, 44vh), 380px);
+  aspect-ratio: 1 / 1;
   margin: 0 auto;
   display: flex;
   align-items: center;
@@ -1599,8 +1600,10 @@ body.light-theme .avatar-curved-text {
 
 .avatar-circle-glow {
   position: absolute;
-  width: 300px;
-  height: 300px;
+  width: 76%;
+  height: 76%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   background: radial-gradient(circle, var(--glow-purple) 0%, transparent 70%);
   filter: blur(28px);
@@ -1610,8 +1613,10 @@ body.light-theme .avatar-curved-text {
 }
 
 .avatar-circle-frame {
-  width: 290px;
-  height: 290px;
+  width: 70%;
+  height: 70%;
+  aspect-ratio: 1 / 1;
+  flex-shrink: 0;
   border-radius: 50%;
   position: relative;
   z-index: 2;

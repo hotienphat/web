@@ -301,6 +301,13 @@ function initSmoothSnapScroll() {
         return closestIdx;
     }
 
+    if (window.innerWidth > 900 && !window.location.hash) {
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+        pageContent.scrollTop = 0;
+    }
+
     currentSectionIndex = getNearestSectionIndex();
 
     function goToSection(index, duration = 0.85, forceTop = false) {
@@ -350,6 +357,10 @@ function initSmoothSnapScroll() {
 
     window.addEventListener('wheel', (e) => {
         if (window.innerWidth <= 900) return;
+        if (!window.__introFinished) {
+            e.preventDefault();
+            return;
+        }
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
         if (e.target.closest('#playerPanel')) return;
 
@@ -391,12 +402,14 @@ function initSmoothSnapScroll() {
 
     window.addEventListener('touchstart', (e) => {
         if (window.innerWidth <= 900) return;
+        if (!window.__introFinished) return;
         touchStartY = e.touches[0].clientY;
         touchStartTime = Date.now();
     }, { passive: true });
 
     window.addEventListener('touchend', (e) => {
         if (window.innerWidth <= 900) return;
+        if (!window.__introFinished) return;
         if (isAnimating) return;
         const touchEndY = e.changedTouches[0].clientY;
         const diffY = touchStartY - touchEndY;
@@ -417,6 +430,7 @@ function initSmoothSnapScroll() {
 
     window.addEventListener('keydown', (e) => {
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+        if (!window.__introFinished) return;
 
         if (e.key === 'ArrowDown' || e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
             e.preventDefault();
@@ -507,6 +521,9 @@ function initSmoothSnapScroll() {
                 circleWrapper.style.transform = `scale(${circScale})`;
                 circleWrapper.style.opacity = circOpacity;
             }
+        } else if (circleWrapper) {
+            circleWrapper.style.transform = 'scale(1)';
+            circleWrapper.style.opacity = 1;
         }
     }
 
