@@ -5,7 +5,7 @@ let audioPlayer;
 let playPauseMusicBtn, stopMusicBtn, musicProgressBar, albumArtElement;
 let currentTimeEl, durationEl, songTitleEl, songArtistEl;
 let volumeBtn, volumeSlider, prevTrackBtn, nextTrackBtn;
-let topNavDock, navLyricsPill, currentLyricEl, nextLyricEl, navLyricsTrackName, nowPlayingIndicator;
+let topNavDock, navLyricsPill, currentLyricEl, nextLyricEl, navLyricsTrackName, nowPlayingIndicator, toggleLyricsBtn;
 let isLyricsEnabled = true;
 
 let searchInput, suggestionsDropdown, searchKeywords = [];
@@ -141,15 +141,29 @@ class CursorTrail {
         this.points = [];
         this.maxPoints = 20;
         this.rafId = null;
+        this.isVisible = !document.hidden;
 
         this.resize();
-        window.addEventListener('resize', () => this.resize());
+        window.addEventListener('resize', () => this.resize(), { passive: true });
         window.addEventListener('mousemove', (e) => {
+            if (!this.isVisible) return;
             this.points.push({ x: e.clientX, y: e.clientY, life: 1 });
             if (this.points.length > this.maxPoints) this.points.shift();
+        }, { passive: true });
+
+        document.addEventListener('visibilitychange', () => {
+            this.isVisible = !document.hidden;
+            if (this.isVisible && !this.rafId) {
+                this.animate();
+            } else if (!this.isVisible && this.rafId) {
+                cancelAnimationFrame(this.rafId);
+                this.rafId = null;
+            }
         });
 
-        this.animate();
+        if (this.isVisible) {
+            this.animate();
+        }
     }
 
     resize() {
@@ -158,6 +172,10 @@ class CursorTrail {
     }
 
     animate() {
+        if (!this.isVisible) {
+            this.rafId = null;
+            return;
+        }
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
 
         for (let i = 0; i < this.points.length; i++) {
@@ -240,19 +258,6 @@ function typewriterEffect(elementId, texts, speed = 60, pause = 2000) {
     }
 
     setTimeout(type, 800);
-}
-
-function addRipple(e) {
-    const target = e.currentTarget;
-    const rect = target.getBoundingClientRect();
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple-effect';
-    const size = Math.max(rect.width, rect.height);
-    ripple.style.width = ripple.style.height = size + 'px';
-    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
-    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
-    target.appendChild(ripple);
-    setTimeout(() => ripple.remove(), 600);
 }
 
 function initSmoothSnapScroll() {
@@ -346,7 +351,7 @@ function initSmoothSnapScroll() {
     window.addEventListener('wheel', (e) => {
         if (window.innerWidth <= 900) return;
         if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-        if (e.target.closest('#playerPanel') || e.target.closest('#mobileNavSheet')) return;
+        if (e.target.closest('#playerPanel')) return;
 
         const currentSec = sections[currentSectionIndex];
         if (currentSec) {
@@ -561,7 +566,10 @@ function displaySuggestions() {
 function handleSuggestionKeyboardNav(e) {
     const items = suggestionsDropdown.querySelectorAll('.suggestion-item');
     if (!items.length || suggestionsDropdown.classList.contains('hidden')) {
-        if (e.key === 'Enter') performSearch();
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            performSearch();
+        }
         return;
     }
     if (e.key === 'ArrowDown') {
@@ -676,7 +684,7 @@ function initMusicPlayer() {
     const playerDrawerBackdrop = document.getElementById('playerDrawerBackdrop');
     const playerPanel = document.getElementById('playerPanel');
     const closePlayerBtn = document.getElementById('closePlayerBtn');
-    const toggleLyricsBtn = document.getElementById('toggleLyricsBtn');
+    toggleLyricsBtn = document.getElementById('toggleLyricsBtn');
 
     if (playerDockBtn && playerPanel) {
         playerDockBtn.addEventListener('click', () => {
@@ -771,6 +779,15 @@ function initMusicPlayer() {
     }
 }
 
+function escapeHtml(str) {
+    return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function renderPlaylist() {
     const playlistList = document.getElementById('playlistList');
     if (!playlistList || !audioPlaylist || audioPlaylist.length === 0) return;
@@ -778,13 +795,16 @@ function renderPlaylist() {
     playlistList.innerHTML = audioPlaylist.map((song, idx) => {
         const isActive = idx === currentTrackIndex;
         const trackNum = (idx + 1).toString().padStart(2, '0');
+        const safeTitle = escapeHtml(song.title);
+        const safeArtist = escapeHtml(song.artist);
+        const safeArt = escapeHtml(song.albumArt || './assets/avt.png');
         return `
             <div class="playlist-item ${isActive ? 'active' : ''}" data-index="${idx}">
                 <span class="playlist-item-idx">${trackNum}</span>
-                <img src="${song.albumArt || './assets/avt.png'}" alt="${song.title}" class="playlist-item-thumb">
+                <img src="${safeArt}" alt="${safeTitle}" class="playlist-item-thumb">
                 <div class="playlist-item-info">
-                    <div class="playlist-item-title">${song.title}</div>
-                    <div class="playlist-item-artist">${song.artist}</div>
+                    <div class="playlist-item-title">${safeTitle}</div>
+                    <div class="playlist-item-artist">${safeArtist}</div>
                 </div>
                 <div class="playlist-item-wave ${isActive && audioPlayer && !audioPlayer.paused ? 'playing' : ''}">
                     <span></span><span></span><span></span>
@@ -836,17 +856,6 @@ function updateLyricsIcon() {
     toggleLyricsBtn.style.color = isLyricsEnabled ? 'var(--accent-cyan)' : 'inherit';
 }
 
-function togglePlayerPanel(e) {
-    if (!audioPlayer) return;
-
-    if (audioPlayer.paused || audioPlayer.ended) {
-        audioPlayer.play().catch(handlePlayError);
-    } else {
-        audioPlayer.pause();
-    }
-    if (audioPlayer) updateLyrics(audioPlayer.currentTime);
-}
-
 function loadTrack(idx) {
     if (idx < 0 || idx >= audioPlaylist.length) return;
     const track = audioPlaylist[idx];
@@ -854,7 +863,7 @@ function loadTrack(idx) {
     const muted = audioPlayer ? audioPlayer.muted : false;
 
     audioPlayer.src = track.src;
-    audioPlayer.preload = 'auto';
+    audioPlayer.preload = 'metadata';
     audioPlayer.volume = vol;
     audioPlayer.muted = muted;
 
@@ -893,8 +902,6 @@ function stopAudio() {
     audioPlayer.currentTime = 0;
 
     if (albumArtElement) { albumArtElement.classList.remove('spinning'); albumArtElement.classList.remove('paused'); }
-    const bubbleArt = document.getElementById('bubbleAlbumArt');
-    if (bubbleArt) { bubbleArt.classList.remove('spinning'); bubbleArt.classList.remove('paused'); }
     if (nowPlayingIndicator) nowPlayingIndicator.classList.remove('active');
 
     if (topNavDock) topNavDock.classList.remove('has-lyrics');
@@ -1839,14 +1846,6 @@ function initializePageApp() {
 
     const searchBtn = document.getElementById('searchButton');
     if (searchBtn) searchBtn.addEventListener('click', performSearch);
-
-    const searchInputEl = document.getElementById('searchInput');
-    if (searchInputEl) {
-        searchInputEl.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') performSearch();
-        });
-    }
-
 }
 
 function bootPortfolioExperience() {
@@ -1861,53 +1860,6 @@ function bootPortfolioExperience() {
     initializePageApp();
 
     initIntroAnimation();
-
-    const contactForm = document.getElementById('contactForm');
-    if (contactForm) {
-        contactForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            const submitBtn = contactForm.querySelector('.submit-btn');
-            const originalBtnHtml = submitBtn.innerHTML;
-
-            submitBtn.innerHTML = 'Đang gửi... <i class="fas fa-spinner fa-spin"></i>';
-            submitBtn.disabled = true;
-            submitBtn.style.opacity = '0.7';
-
-            const formData = new FormData(contactForm);
-
-            fetch(contactForm.action, {
-                method: 'POST',
-                body: formData,
-                headers: {
-                    'Accept': 'application/json'
-                }
-            })
-                .then(response => {
-                    if (response.ok) {
-
-                        submitBtn.innerHTML = 'Đã gửi thành công <i class="fas fa-check"></i>';
-                        submitBtn.style.background = 'linear-gradient(135deg, #10b981, #059669)';
-                        submitBtn.style.opacity = '1';
-                        contactForm.reset();
-                    } else {
-                        throw new Error('Network response was not ok');
-                    }
-                })
-                .catch(error => {
-
-                    submitBtn.innerHTML = 'Gửi lỗi! Thử lại <i class="fas fa-times"></i>';
-                    submitBtn.style.background = 'linear-gradient(135deg, #ef4444, #dc2626)';
-                })
-                .finally(() => {
-                    setTimeout(() => {
-                        submitBtn.innerHTML = originalBtnHtml;
-                        submitBtn.disabled = false;
-                        submitBtn.style.background = '';
-                        submitBtn.style.opacity = '1';
-                    }, 4000);
-                });
-        });
-    }
 }
 
 if (document.readyState === 'loading') {

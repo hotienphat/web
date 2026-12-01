@@ -559,9 +559,10 @@
 
             if (!cameraBtn) return;
 
+            const MEDIAPIPE_HANDS_BASE = "https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240";
+
             let mediaStream = null;
             let handsDetector = null;
-            let cameraUtilsCamera = null;
             let isTracking = false;
             let animLoopId = null;
             let lastSeasonSwitchTime = 0;
@@ -626,7 +627,7 @@
 
                     const script = document.createElement("script");
                     script.setAttribute("data-lib", "mediapipe-hands");
-                    script.src = "https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js";
+                    script.src = `${MEDIAPIPE_HANDS_BASE}/hands.js`;
                     script.crossOrigin = "anonymous";
                     script.onload = () => {
                         resolve();
@@ -707,10 +708,6 @@
                     pipVideo.pause();
                     pipVideo.srcObject = null;
                 }
-                if (cameraUtilsCamera && cameraUtilsCamera.stop) {
-                    try { cameraUtilsCamera.stop(); } catch (_) {}
-                    cameraUtilsCamera = null;
-                }
                 if (animLoopId) {
                     cancelAnimationFrame(animLoopId);
                     animLoopId = null;
@@ -747,7 +744,7 @@
                 if (typeof window.Hands !== "undefined" && !handsDetector) {
                     try {
                         handsDetector = new window.Hands({
-                            locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}`
+                            locateFile: (file) => `${MEDIAPIPE_HANDS_BASE}/${file}`
                         });
 
                         handsDetector.setOptions({

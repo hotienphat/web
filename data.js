@@ -5,7 +5,7 @@ const shortcutSections = [
         shortcuts: [
             { name: "Facebook", url: "https://www.facebook.com/KaedeharaKazuha0805", icon: "facebook" },
             { name: "Messenger", url: "https://messenger.com", icon: "facebook-messenger" },
-            { name: "Instagram", url: "https://www.instagram.com/accounts/login/?next=https%3A%2F%2Fwww.instagram.com%2Fhotien_boyneh%2F&is_from_rle", icon: "instagram" },
+            { name: "Instagram", url: "https://www.instagram.com/hotien_boyneh/", icon: "instagram" },
             { name: "Threads", url: "https://www.threads.net/@hotien_boyneh", icon: "threads" },
         ]
     },

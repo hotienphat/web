@@ -107,15 +107,16 @@ web/
 │   ├── Danny Chung - LAVIEM.flac    # Tệp âm thanh FLAC chất lượng cao bài LAVIEM
 │   ├── Kroi - SPIN.flac             # Tệp âm thanh FLAC bài SPIN
 │   ├── phepmau.mp3                  # Tệp âm thanh bài Phép Màu
-│   └── congidephon.mp3              # Tệp âm thanh bài Còn Gì Đẹp Hơn
-├── index.html                       # Khung cấu trúc ngữ nghĩa HTML5 & SEO Meta
-├── style.css                        # Toàn bộ mã định kiểu CSS, Theme Tokens & Hiệu ứng
-├── data.js                          # Cơ sở dữ liệu tĩnh: Lời bài hát theo giây, Playlist, Shortcuts
-├── script.js                        # Bộ não ứng dụng: Vật lý thẻ, Âm thanh, Điều hướng, Theme
-├── tree.js                          # Phân hệ đồ họa 3D Three.js & Nhận diện cử chỉ Camera MediaPipe
-├── Portfolio.jsx                    # Bản chuyển đổi React + Tailwind + Framer Motion (Tham khảo)
-├── package.json                     # Cấu hình dự án và kịch bản Tailwind CSS CLI
-├── BAO_CAO_DO_AN.md                 # Báo cáo học thuật chi tiết nộp giảng viên
+│   ├── congidephon.mp3              # Tệp âm thanh bài Còn Gì Đẹp Hơn
+│   └── CV_Ho_Tien_Phat_Portfolio.pdf # Bản CV PDF tích hợp xem trực tiếp và tải về
+├── index.html                       # Khung cấu trúc ngữ nghĩa HTML5, SEO Meta, Bento Shortcuts & UI 3D/Nhạc
+├── style.css                        # Toàn bộ mã định kiểu CSS thuần, Dual Theme Tokens & Hiệu ứng
+├── data.js                          # Dữ liệu tĩnh: Index tìm kiếm/shortcuts, Playlist nhạc, Lời bài hát, Hero taglines
+├── script.js                        # Bộ não ứng dụng: Vật lý thẻ, Âm thanh, Tìm kiếm, Điều hướng, Theme
+├── tree.js                          # Phân hệ đồ họa 3D Three.js & Nhận diện cử chỉ Camera AI (MediaPipe Hands)
+├── Portfolio.jsx                    # Bản chuyển đổi React + Tailwind CSS v4 + Framer Motion (Tham khảo độc lập)
+├── package.json                     # Cấu hình dự án & script Tailwind CSS CLI (dùng cho bản tham khảo Portfolio.jsx)
+├── HUONG_DAN_TAI_HIEN_DO_AN_PORTFOLIO.md # Tài liệu đặc tả kiến trúc & hướng dẫn tái hiện đầy đủ (file này)
 ├── PROJECT_REPORT.md                # Tóm tắt kỹ thuật dự án (English)
 ├── PRODUCT.md                       # Đặc tả định vị sản phẩm và hành vi người dùng
 └── DESIGN.md                        # Quy chuẩn hệ thống thiết kế (Design Tokens)
@@ -139,9 +140,12 @@ Dự án ưu tiên kiến trúc **Zero-Build Runtime** (chạy trực tiếp tr�
 | **Đồ họa 3D** | Three.js | r128 | Dựng Scene, Camera, Mesh, Ánh sáng, Hệ thống Hạt | CDN (cdnjs) |
 | **Điều khiển 3D** | OrbitControls | 0.128.0 | Hỗ trợ người dùng kéo xoay, phóng to thu nhỏ mô hình 3D | CDN (jsdelivr) |
 | **Nhận diện Cử chỉ**| MediaPipe Hands | 0.4.16 | Phân tích 21 điểm khớp ngón tay từ webcam để điều khiển 3D | Nạp động qua JS (Dynamic script) |
-| **Chuyển động** | GSAP & ScrollTrigger | 3.12.5 | Điều khiển chuyển động cuộn bắt điểm (Snap Scroll) | CDN (cdnjs) |
+| **Chuyển động** | GSAP | 3.12.5 | Điều khiển chuyển động cuộn bắt điểm (Snap Scroll) & hiệu ứng Hero | CDN (cdnjs) |
 | **Biểu tượng** | FontAwesome Free | 6.5.1 | Icon mạng xã hội, nút điều khiển âm nhạc, tiện ích | CDN (cdnjs) |
 | **Phông chữ** | Google Fonts | - | `Space Grotesk` (Tiêu đề), `Inter` (Nội dung) | WebFont Link |
+
+> [!NOTE]
+> Trang web live (`index.html`) sử dụng hoàn toàn **`style.css` thuần** (không tải Tailwind CSS hay `ScrollTrigger` ở runtime). Các gói `tailwindcss` v4, `framer-motion`, `lucide-react` trong `package.json` chỉ phục vụ bản tham khảo React độc lập `Portfolio.jsx`.
 
 ### Cơ chế nạp thư viện bất đồng bộ (Non-blocking):
 Toàn bộ các thẻ `<script>` ở cuối tệp `index.html` đều được gán thuộc tính `defer` để quá trình dựng cây DOM của trình duyệt không bị gián đoạn:
@@ -149,7 +153,6 @@ Toàn bộ các thẻ `<script>` ở cuối tệp `index.html` đều được g
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="data.js" defer></script>
 <script src="tree.js" defer></script>
 <script src="script.js" defer></script>
@@ -164,36 +167,39 @@ Hệ thống sử dụng các biến CSS Custom Properties định nghĩa tại 
 
 ```css
 :root {
-    /* Chế độ Tối (Moss Green Cyber Dark - Mặc định) */
+    /* Chế độ Tối (Dark Moss Green - Mặc định) */
     --bg-primary: #070c08;
-    --bg-secondary: #0b140d;
-    --bg-surface: rgba(13, 24, 16, 0.65);
-    --bg-surface-elevated: rgba(18, 34, 22, 0.85);
-    --border-color: rgba(34, 197, 94, 0.15);
-    --border-bright: rgba(34, 197, 94, 0.35);
-    --accent-green: #22c55e;
-    --accent-emerald: #10b981;
-    --accent-cyan: #06b6d4;
-    --accent-purple: #a855f7;
+    --bg-secondary: #0c150e;
+    --bg-surface: rgba(14, 25, 17, 0.72);
+    --bg-surface-hover: rgba(22, 38, 26, 0.85);
+    --bg-glass: rgba(10, 18, 12, 0.65);
     --text-primary: #f0fdf4;
-    --text-secondary: #86efac;
-    --text-muted: #4ade80;
-    --card-glow: rgba(34, 197, 94, 0.12);
-    --glass-blur: blur(16px);
+    --text-secondary: #a3c4a8;
+    --text-muted: #56725b;
+    --accent-primary: #22c55e;
+    --accent-moss: #22c55e;
+    --accent-cyan: #34d399;
+    --border-subtle: rgba(74, 122, 85, 0.22);
+    --border-hover: rgba(34, 197, 94, 0.55);
+    --container-max: 1440px;
 }
 
-.light-theme {
-    /* Chế độ Sáng (Studio Porcelain Light) */
-    --bg-primary: #f4f8f5;
-    --bg-secondary: #e8f0ea;
-    --bg-surface: rgba(255, 255, 255, 0.75);
-    --bg-surface-elevated: rgba(255, 255, 255, 0.92);
-    --border-color: rgba(16, 185, 129, 0.2);
-    --border-bright: rgba(16, 185, 129, 0.45);
-    --text-primary: #0f2416;
-    --text-secondary: #166534;
-    --text-muted: #15803d;
-    --card-glow: rgba(16, 185, 129, 0.15);
+html.light-theme,
+body.light-theme {
+    /* Chế độ Sáng (Light Theme) */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #f1f5f9;
+    --bg-surface: rgba(255, 255, 255, 0.88);
+    --bg-surface-hover: rgba(255, 255, 255, 0.98);
+    --bg-glass: rgba(255, 255, 255, 0.92);
+    --text-primary: #0f172a;
+    --text-secondary: #334155;
+    --text-muted: #64748b;
+    --accent-primary: #059669;
+    --accent-secondary: #10b981;
+    --accent-cyan: #0284c7;
+    --border-subtle: rgba(15, 23, 42, 0.08);
+    --border-hover: rgba(5, 150, 105, 0.45);
 }
 ```
 
@@ -325,7 +331,7 @@ window.addEventListener('deviceorientation', (e) => {
 ---
 
 ### 5.5. Module Bento Grid Shortcuts Hub (Mạng Xã Hội, Học Tập & Tiện Ích)
-Lấy cảm hứng từ phong cách bố cục **Bento Box của Apple**, chia thông tin thành 4 khối chức năng:
+Lấy cảm hứng từ phong cách bố cục **Bento Box của Apple**, giao diện 4 thẻ Bento được khai báo trực tiếp bằng HTML ngữ nghĩa trong `index.html` (`#shortcuts-section`), còn mảng `shortcutSections` trong `data.js` cung cấp dữ liệu từ khóa/URL cho thanh tìm kiếm nhanh trên header (`script.js`):
 1. **Mạng xã hội:** Liên kết Facebook, Messenger, Instagram, Threads.
 2. **Góc học tập & Công cụ cá nhân:**
    - *Kỷ luật online:* Ứng dụng nề nếp thi đua học đường (`kyluatonline.vercel.app`).
@@ -468,55 +474,52 @@ Khi người dùng bấm vào các nút hoặc ra hiệu lệnh tay, hàm `switc
 
 ## 6. CẤU TRÚC TỆP DỮ LIỆU ĐẶC TẢ (`data.js`)
 
-Để tái hiện website hoặc thay đổi thông tin thành của bạn, chỉ cần chỉnh sửa nội dung trong tệp `data.js` mà không cần đụng vào logic hiển thị của `script.js`:
+Tệp `data.js` chứa 4 khối dữ liệu tĩnh dùng cho tìm kiếm nhanh, trình phát nhạc, lời bài hát đồng bộ và dòng typewriter ở Hero *(lưu ý: giao diện 4 thẻ Bento và 4 dự án Accordion được định nghĩa trực tiếp trong `index.html`)*:
 
 ```javascript
-// 1. Cấu hình danh mục liên kết Bento
+// 1. Dữ liệu chỉ mục tìm kiếm nhanh & mở liên kết (Header Search)
 const shortcutSections = [
     {
         title: "MẠNG XÃ HỘI",
         iconPrefix: "fab",
         shortcuts: [
-            { name: "Facebook", url: "https://facebook.com/...", icon: "facebook" },
-            { name: "Messenger", url: "https://messenger.com", icon: "facebook-messenger" },
-            { name: "Instagram", url: "https://instagram.com/...", icon: "instagram" },
-            { name: "Threads", url: "https://threads.net/...", icon: "threads" }
-        ]
-    },
-    {
-        title: "GÓC HỌC TẬP",
-        iconPrefix: "fas",
-        shortcuts: [
-            { name: "Kỷ luật online", url: "https://kyluatonline.vercel.app", icon: "shield-alt" },
-            { name: "Tạo khung", url: "https://hotienphat.github.io/frame/", icon: "image" }
+            { name: "Facebook", url: "https://www.facebook.com/KaedeharaKazuha0805", icon: "fa-facebook" },
+            { name: "Instagram", url: "https://www.instagram.com/hotien_boyneh/", icon: "fa-instagram" },
+            { name: "Threads", url: "https://www.threads.net/@hotien_boyneh", icon: "fa-threads" }
         ]
     }
 ];
 
-// 2. Cấu hình danh sách phát nhạc
-const playlistData = [
+// 2. Danh sách phát nhạc (audioPlaylist)
+const audioPlaylist = [
     {
         title: "LAVIEM.",
         artist: "Quang Hùng MasterD, Captain Boy, Pháp Kiều, Danny Chung",
         src: "./assets/Danny Chung - LAVIEM.flac",
-        cover: "./assets/LVE.jpg",
-        lyrics: laviemLyrics // Trỏ tới mảng lời bài hát bên dưới
+        albumArt: "./assets/LVE.jpg",
+        dominantColor: "99, 102, 241",
+        lyrics: laviemLyrics // Mảng lời bài hát gắn mốc thời gian
     },
     {
         title: "SPIN",
         artist: "Kroi",
         src: "./assets/Kroi - SPIN.flac",
-        cover: "./assets/spin.jpg",
-        lyrics: spinLyrics
+        albumArt: "./assets/spin.jpg",
+        dominantColor: "249, 115, 22"
     }
 ];
 
-// 3. Cấu hình Lời bài hát theo từng giây (Timestamped Lyrics)
+// 3. Lời bài hát theo từng giây (Timestamped Lyrics)
 const laviemLyrics = [
     { time: 0, text: "Bài hát: LAVIEM - Say Hi" },
     { time: 13.99, text: "Trái tim anh chẳng còn cần thiết nữa," },
-    { time: 16.00, text: "nói chi đến đây cũng thừa..." },
-    { time: 17.86, text: "Rượu vang pha với cơn mưa..." }
+    { time: 16.00, text: "nói chi đến đây cũng thừa..." }
+];
+
+// 4. Các câu giới thiệu xoay vòng ở Hero (Typewriter)
+const heroTaglines = [
+    "Lập trình • Nghe nhạc • Chơi game 🎮",
+    "Code từng dòng, tạo giá trị thật ✨"
 ];
 ```
 
