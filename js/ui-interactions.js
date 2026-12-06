@@ -270,7 +270,7 @@ export function initThemeController(world3D) {
     function syncThemeButtonUi(isLight) {
         if (!themeBtn) return;
         themeBtn.setAttribute("aria-pressed", String(isLight));
-        themeBtn.setAttribute("aria-label", isLight ? "Chuyển sang giao diện Tối (Dark Moss)" : "Chuyển sang giao diện Sáng (Light Emerald)");
+        themeBtn.setAttribute("aria-label", isLight ? "Chuyển sang giao diện Tối (Forest Obsidian)" : "Chuyển sang giao diện Sáng (Mist Celadon)");
         themeBtn.setAttribute("title", isLight ? "Chuyển sang chế độ Tối (Đồng bộ 3D)" : "Chuyển sang chế độ Sáng (Đồng bộ 3D)");
     }
 

@@ -592,12 +592,12 @@ export function createAudioEngine() {
         }
         const grad = spectrumCtx.createLinearGradient(0, 0, 0, h);
         if (isLight) {
-            grad.addColorStop(0, "#059669");
-            grad.addColorStop(1, "rgba(16, 185, 129, 0.25)");
+            grad.addColorStop(0, "#2f7a58");
+            grad.addColorStop(1, "rgba(74, 147, 114, 0.25)");
         } else {
-            grad.addColorStop(0, "#4ade80");
-            grad.addColorStop(0.55, "#22c55e");
-            grad.addColorStop(1, "rgba(16, 185, 129, 0.2)");
+            grad.addColorStop(0, "#8bc4a7");
+            grad.addColorStop(0.55, "#63b088");
+            grad.addColorStop(1, "rgba(99, 176, 136, 0.18)");
         }
         cachedSpectrumGrad = grad;
         cachedSpectrumGradTheme = isLight;

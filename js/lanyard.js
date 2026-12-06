@@ -159,25 +159,25 @@ export function initLanyardBadge() {
         const gy0 = h * (0.05 + mousePctY * 0.004);
         const grad = holoCtx.createLinearGradient(gx0, gy0, w - gx0, h - gy0);
 
-        // Strictly stay within olive -> moss -> emerald -> cyan-teal range (88..198 deg, zero purple!)
-        const c1 = `hsla(${(132 + shift * 34).toFixed(1)}, 90%, 60%, 0.34)`;
-        const c2 = `hsla(${(156 + shift * 32).toFixed(1)}, 92%, 66%, 0.44)`;
-        const c3 = `hsla(${(88 + shift * 36).toFixed(1)}, 86%, 58%, 0.28)`;
-        const c4 = `hsla(${(172 + shift * 26).toFixed(1)}, 92%, 68%, 0.36)`;
+        // Subtle mineral botanical sage -> celadon -> warm champagne foil sheen
+        const c1 = `hsla(${(148 + shift * 18).toFixed(1)}, 34%, 58%, 0.16)`;
+        const c2 = `hsla(${(158 + shift * 16).toFixed(1)}, 30%, 66%, 0.20)`;
+        const c3 = `hsla(${(36 + shift * 14).toFixed(1)}, 38%, 64%, 0.14)`;
+        const c4 = `hsla(${(152 + shift * 18).toFixed(1)}, 28%, 62%, 0.18)`;
 
-        grad.addColorStop(0.0, "rgba(34, 197, 94, 0.0)");
+        grad.addColorStop(0.0, "rgba(99, 176, 136, 0.0)");
         grad.addColorStop(0.24, c1);
         grad.addColorStop(0.46, c2);
         grad.addColorStop(0.68, c3);
         grad.addColorStop(0.86, c4);
-        grad.addColorStop(1.0, "rgba(52, 211, 153, 0.0)");
+        grad.addColorStop(1.0, "rgba(139, 196, 167, 0.0)");
 
         holoCtx.fillStyle = grad;
         holoCtx.fillRect(0, 0, w, h);
 
-        // Micro-diffraction diagonal prism lines
+        // Soft micro-diffraction lines
         holoCtx.save();
-        holoCtx.strokeStyle = "rgba(240, 253, 244, 0.14)";
+        holoCtx.strokeStyle = "rgba(238, 242, 239, 0.08)";
         holoCtx.lineWidth = 1;
         const offset = (((glarePos * 2.2) % 14) + 14) % 14;
         for (let d = -h; d < w + h; d += 14) {
@@ -192,8 +192,8 @@ export function initLanyardBadge() {
         const sx = (mousePctX / 100) * w;
         const sy = (mousePctY / 100) * h;
         const spec = holoCtx.createRadialGradient(sx, sy, 4, sx, sy, w * 0.72);
-        spec.addColorStop(0, "rgba(255, 255, 255, 0.34)");
-        spec.addColorStop(0.32, "rgba(74, 222, 128, 0.14)");
+        spec.addColorStop(0, "rgba(255, 255, 255, 0.22)");
+        spec.addColorStop(0.32, "rgba(139, 196, 167, 0.08)");
         spec.addColorStop(1, "rgba(0, 0, 0, 0)");
         holoCtx.fillStyle = spec;
         holoCtx.fillRect(0, 0, w, h);

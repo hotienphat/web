@@ -73,62 +73,74 @@ function initProjectsMonolithUI(world3D, scrollToTarget) {
         .join("");
 
     let currentIdx = -1;
+    let onUserSelectProject = null;
+    const preloadedImages = [];
+    projectsData.forEach((p) => {
+        if (p?.image) {
+            const img = new Image();
+            img.src = p.image;
+            preloadedImages.push(img);
+        }
+    });
 
-    function setActiveProject(idx) {
+    function setActiveProject(idx, { fromUser = false } = {}) {
         const clamped = Math.max(0, Math.min(projectsData.length - 1, idx));
-        if (clamped === currentIdx) return;
-        currentIdx = clamped;
-        const p = projectsData[clamped];
+        if (clamped !== currentIdx) {
+            currentIdx = clamped;
+            const p = projectsData[clamped];
 
-        world3D?.focusMonolith(clamped);
+            world3D?.focusMonolith(clamped);
 
-        cardsHost.querySelectorAll(".monolith-selector-card").forEach((card, i) => {
-            const isActive = i === clamped;
-            card.classList.toggle("active", isActive);
-            card.setAttribute("aria-pressed", String(isActive));
-        });
+            cardsHost.querySelectorAll(".monolith-selector-card").forEach((card, i) => {
+                const isActive = i === clamped;
+                card.classList.toggle("active", isActive);
+                card.setAttribute("aria-pressed", String(isActive));
+            });
 
-        if (activeNumEl) activeNumEl.textContent = p.number;
-        if (activeBadgeEl) activeBadgeEl.textContent = p.badge;
-        if (activeTitleEl) activeTitleEl.textContent = p.title;
-        if (activeSubEl) activeSubEl.textContent = p.subtitle;
-        if (activeDescEl) activeDescEl.textContent = p.description;
-        if (activeImageEl) {
-            activeImageEl.src = p.image;
-            activeImageEl.alt = p.title;
-        }
-        if (activeHighlightsEl) {
-            activeHighlightsEl.innerHTML = p.highlights
-                .map((h) => `<li><i class="fas fa-check-circle"></i><span>${escapeHtml(h)}</span></li>`)
-                .join("");
-        }
-        if (activeTagsEl) {
-            activeTagsEl.innerHTML = p.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join("");
-        }
-        if (activePrimaryBtn) {
-            activePrimaryBtn.href = p.demoUrl;
-            activePrimaryBtn.innerHTML = `<i class="fas ${p.isInternal ? "fa-cube" : "fa-external-link-alt"}"></i> <span>${escapeHtml(p.ctaLabel)}</span>`;
-            if (p.isInternal) {
-                activePrimaryBtn.removeAttribute("target");
-                activePrimaryBtn.removeAttribute("rel");
-                activePrimaryBtn.dataset.internalJump = p.demoUrl;
-            } else {
-                activePrimaryBtn.setAttribute("target", "_blank");
-                activePrimaryBtn.setAttribute("rel", "noopener noreferrer");
-                delete activePrimaryBtn.dataset.internalJump;
+            if (activeNumEl) activeNumEl.textContent = p.number;
+            if (activeBadgeEl) activeBadgeEl.textContent = p.badge;
+            if (activeTitleEl) activeTitleEl.textContent = p.title;
+            if (activeSubEl) activeSubEl.textContent = p.subtitle;
+            if (activeDescEl) activeDescEl.textContent = p.description;
+            if (activeImageEl) {
+                activeImageEl.src = p.image;
+                activeImageEl.alt = p.title;
+            }
+            if (activeHighlightsEl) {
+                activeHighlightsEl.innerHTML = p.highlights
+                    .map((h) => `<li><i class="fas fa-check-circle"></i><span>${escapeHtml(h)}</span></li>`)
+                    .join("");
+            }
+            if (activeTagsEl) {
+                activeTagsEl.innerHTML = p.tags.map((t) => `<span>${escapeHtml(t)}</span>`).join("");
+            }
+            if (activePrimaryBtn) {
+                activePrimaryBtn.href = p.demoUrl;
+                activePrimaryBtn.innerHTML = `<i class="fas ${p.isInternal ? "fa-cube" : "fa-external-link-alt"}"></i> <span>${escapeHtml(p.ctaLabel)}</span>`;
+                if (p.isInternal) {
+                    activePrimaryBtn.removeAttribute("target");
+                    activePrimaryBtn.removeAttribute("rel");
+                    activePrimaryBtn.dataset.internalJump = p.demoUrl;
+                } else {
+                    activePrimaryBtn.setAttribute("target", "_blank");
+                    activePrimaryBtn.setAttribute("rel", "noopener noreferrer");
+                    delete activePrimaryBtn.dataset.internalJump;
+                }
+            }
+            if (activeGithubBtn) {
+                activeGithubBtn.href = p.githubUrl;
             }
         }
-        if (activeGithubBtn) {
-            activeGithubBtn.href = p.githubUrl;
+
+        if (fromUser && typeof onUserSelectProject === "function") {
+            onUserSelectProject(clamped);
         }
     }
 
+    // Intentional click/keyboard selection only (no passive mouseenter hijack during scroll)
     cardsHost.querySelectorAll(".monolith-selector-card").forEach((card) => {
         const idx = parseInt(card.getAttribute("data-project-idx"), 10);
-        card.addEventListener("click", () => setActiveProject(idx));
-        card.addEventListener("mouseenter", () => {
-            if (window.innerWidth > 900) setActiveProject(idx);
-        });
+        card.addEventListener("click", () => setActiveProject(idx, { fromUser: true }));
     });
 
     if (activePrimaryBtn) {
@@ -142,7 +154,13 @@ function initProjectsMonolithUI(world3D, scrollToTarget) {
     }
 
     setActiveProject(0);
-    return { setActiveProject, getCurrentIndex: () => currentIdx };
+    return {
+        setActiveProject,
+        getCurrentIndex: () => Math.max(0, currentIdx),
+        setUserSelectHandler: (fn) => {
+            onUserSelectProject = typeof fn === "function" ? fn : null;
+        }
+    };
 }
 
 function initBonsaiControls(world3D, lenis, handController, getSectionScrollTop, syncLenisScrollLock) {
@@ -370,6 +388,10 @@ function bootPortfolioExperience() {
             window.scrollTo({ top: targetY, behavior: immediate ? "auto" : "smooth" });
         }
 
+        if (immediate) {
+            syncGlobalScroll(targetY, { immediate: true });
+        }
+
         // Ensure jumped-to elements never remain unrevealed
         setTimeout(revealVisibleElements, immediate ? 40 : 450);
     }
@@ -485,13 +507,29 @@ function bootPortfolioExperience() {
     let projectsScrollTrigger = null;
     let currentPinState = null;
     let lastScrollProjectBucket = -1;
+    let manualSelectHold = null;
+
+    function computeProjectBucket(progress, activeBucket) {
+        const count = projectsData.length;
+        const scaled = progress * count;
+        const raw = Math.min(count - 1, Math.max(0, Math.floor(scaled)));
+        if (activeBucket < 0 || raw === activeBucket) return raw;
+        const hysteresis = 0.06;
+        if (raw > activeBucket && scaled < activeBucket + 1 + hysteresis) {
+            return activeBucket;
+        }
+        if (raw < activeBucket && scaled > activeBucket - hysteresis) {
+            return activeBucket;
+        }
+        return raw;
+    }
 
     function computeShouldPinProjects() {
         if (reducedMotion || window.innerWidth <= 960 || window.innerHeight < 640) return false;
         const el = document.getElementById("projects-section");
         if (!el) return false;
         const naturalHeight = Math.max(el.scrollHeight, el.offsetHeight);
-        return naturalHeight <= window.innerHeight + 44;
+        return naturalHeight <= window.innerHeight + 60;
     }
 
     function setupProjectsScrollTrigger(forceRebuild = false) {
@@ -509,7 +547,7 @@ function bootPortfolioExperience() {
         // Re-measure cleanly after unpinning if needed
         const verifiedPin = computeShouldPinProjects();
         currentPinState = verifiedPin;
-        lastScrollProjectBucket = -1;
+        lastScrollProjectBucket = Math.max(0, monolithUI.getCurrentIndex());
 
         projectsScrollTrigger = ScrollTrigger.create({
             trigger: projPinTarget,
@@ -519,11 +557,22 @@ function bootPortfolioExperience() {
             pinSpacing: verifiedPin,
             anticipatePin: verifiedPin ? 1 : 0,
             invalidateOnRefresh: true,
+            onLeaveBack: () => {
+                if (!manualSelectHold) {
+                    lastScrollProjectBucket = 0;
+                    monolithUI.setActiveProject(0);
+                }
+            },
             onUpdate: (self) => {
-                const bucket = Math.min(
-                    projectsData.length - 1,
-                    Math.max(0, Math.floor(self.progress * projectsData.length))
-                );
+                if (manualSelectHold) {
+                    const expired = performance.now() > manualSelectHold.until;
+                    const movedFar = Math.abs(self.progress - manualSelectHold.progressAtClick) > 0.14;
+                    if (!expired && !movedFar) {
+                        return;
+                    }
+                    manualSelectHold = null;
+                }
+                const bucket = computeProjectBucket(self.progress, lastScrollProjectBucket);
                 if (bucket !== lastScrollProjectBucket) {
                     lastScrollProjectBucket = bucket;
                     monolithUI.setActiveProject(bucket);
@@ -531,6 +580,33 @@ function bootPortfolioExperience() {
             }
         });
     }
+
+    monolithUI.setUserSelectHandler((idx) => {
+        if (projectsScrollTrigger && projectsScrollTrigger.isActive && currentPinState) {
+            const sliceCenter = (idx + 0.5) / projectsData.length;
+            const targetScroll =
+                projectsScrollTrigger.start +
+                (projectsScrollTrigger.end - projectsScrollTrigger.start) * sliceCenter;
+            lastScrollProjectBucket = idx;
+            manualSelectHold = {
+                idx,
+                progressAtClick: sliceCenter,
+                until: performance.now() + 900
+            };
+            if (lenis && !hasActiveOverlayLock()) {
+                lenis.scrollTo(targetScroll, { duration: 0.65 });
+            } else {
+                window.scrollTo({ top: targetScroll, behavior: "smooth" });
+            }
+        } else if (projectsScrollTrigger) {
+            lastScrollProjectBucket = idx;
+            manualSelectHold = {
+                idx,
+                progressAtClick: projectsScrollTrigger.progress,
+                until: performance.now() + 1800
+            };
+        }
+    });
 
     setupProjectsScrollTrigger(true);
 
@@ -582,9 +658,9 @@ function bootPortfolioExperience() {
         return 0;
     }
 
-    function syncGlobalScroll(scrollY = window.scrollY) {
+    function syncGlobalScroll(scrollY = window.scrollY, opts = {}) {
         const progress = computeCalibratedScrollProgress(scrollY);
-        world3D.setScrollProgress(progress);
+        world3D.setScrollProgress(progress, opts);
         telemetry.updateTelemetry(progress, world3D.getCameraZ());
         if (header) header.classList.toggle("scrolled", scrollY > 45);
     }
@@ -636,8 +712,10 @@ function bootPortfolioExperience() {
         let lastContentHeight = Math.round(pageContent.getBoundingClientRect().height);
         const ro = new ResizeObserver(() => {
             if (isRefreshingFromRO) return;
+            // Skip mid-pin refreshes when Act 04 is pinned to prevent scroll bounce/jitter
+            if (projectsScrollTrigger && currentPinState && projectsScrollTrigger.isActive) return;
             const nextHeight = Math.round(pageContent.getBoundingClientRect().height);
-            if (Math.abs(nextHeight - lastContentHeight) < 2) return;
+            if (Math.abs(nextHeight - lastContentHeight) < 8) return;
             if (roTimer) clearTimeout(roTimer);
             roTimer = setTimeout(() => {
                 roTimer = null;
@@ -655,7 +733,7 @@ function bootPortfolioExperience() {
                         isRefreshingFromRO = false;
                     });
                 }
-            }, 150);
+            }, 180);
         });
         ro.observe(pageContent);
     }

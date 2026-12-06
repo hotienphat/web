@@ -406,13 +406,13 @@ export function initHandGestureController(world3D) {
 
         const landmarks = results.multiHandLandmarks[0];
 
-        // Emerald / Mint theme-consistent hand skeleton (zero purple!)
+        // Soft botanical sage / celadon skeleton overlay
         if (ctx) {
             ctx.save();
-            ctx.lineWidth = 2.5;
-            ctx.strokeStyle = "rgba(52, 211, 153, 0.9)";
-            ctx.shadowColor = "#34d399";
-            ctx.shadowBlur = 6;
+            ctx.lineWidth = 2.2;
+            ctx.strokeStyle = "rgba(139, 196, 167, 0.85)";
+            ctx.shadowColor = "rgba(99, 176, 136, 0.35)";
+            ctx.shadowBlur = 3;
 
             HAND_CONNECTIONS.forEach(([i, j]) => {
                 const p1 = landmarks[i];
@@ -423,9 +423,9 @@ export function initHandGestureController(world3D) {
                 ctx.stroke();
             });
 
-            ctx.fillStyle = "rgba(74, 222, 128, 0.96)";
-            ctx.shadowColor = "#22c55e";
-            ctx.shadowBlur = 8;
+            ctx.fillStyle = "rgba(238, 242, 239, 0.92)";
+            ctx.shadowColor = "rgba(99, 176, 136, 0.35)";
+            ctx.shadowBlur = 4;
             landmarks.forEach((p) => {
                 ctx.beginPath();
                 ctx.arc(p.x * vw, p.y * vh, 3.4, 0, Math.PI * 2);

@@ -221,7 +221,7 @@ export const audioPlaylist = [
         artist: "Quang Hùng MasterD, Captain Boy, Pháp Kiều, Coolkid & Danny Chung",
         src: "./assets/laviem.mp3",
         albumArt: "./assets/LVE.jpg",
-        dominantColor: "34, 197, 94",
+        dominantColor: "99, 176, 136",
         lyrics: laviemLyrics
     },
     {
@@ -229,7 +229,7 @@ export const audioPlaylist = [
         artist: "Kroi (Steel Ball Run)",
         src: "./assets/spin.mp3",
         albumArt: "./assets/spin.jpg",
-        dominantColor: "245, 158, 11",
+        dominantColor: "207, 161, 110",
         lyrics: null
     },
     {
@@ -237,7 +237,7 @@ export const audioPlaylist = [
         artist: "Mounter x MAYDAYs, Minh Tốc",
         src: "./assets/phepmau.mp3",
         albumArt: "./assets/Phepmaulogo.jpg",
-        dominantColor: "16, 185, 129",
+        dominantColor: "94, 163, 126",
         lyrics: phepMauLyrics
     },
     {
@@ -245,7 +245,7 @@ export const audioPlaylist = [
         artist: "Nguyễn Hùng",
         src: "./assets/congidephon.mp3",
         albumArt: "./assets/CGDH.jpg",
-        dominantColor: "52, 211, 153",
+        dominantColor: "139, 196, 167",
         lyrics: null
     }
 ];
@@ -267,7 +267,7 @@ export const projectsData = [
         title: "Trợ Lý Giám Thị AI v5.0",
         subtitle: "Hệ thống Trực Nề Nếp & Giám Thị Thông Minh 0đ",
         image: "./assets/generated/project-giamthi.jpg",
-        accent: "#22c55e",
+        accent: "#63b088",
         description:
             "Nền tảng Offline-first PWA lưu trữ IndexedDB kết hợp đồng bộ đa thiết bị Host/Client qua MQTT & WebRTC P2P. Tự động gợi ý học sinh & cảnh báo tái phạm cục bộ 0đ, xuất ảnh 16:9 tối ưu Zalo/Messenger, in báo cáo A4 tự ngắt trang và sao lưu Google Drive miễn phí.",
         highlights: [
@@ -291,7 +291,7 @@ export const projectsData = [
         title: "Kỷ Luật Online",
         subtitle: "Nhập liệu siêu tốc bằng cú pháp rút gọn vào Excel",
         image: "./assets/generated/project-kyluat.jpg",
-        accent: "#34d399",
+        accent: "#8bc4a7",
         description:
             "Công cụ số hóa công tác trực nề nếp học sinh giúp nhập liệu tốc độ cao theo cú pháp rút gọn (tên, lớp, lỗi + Enter) và đồng bộ trực tiếp vào bảng tính Excel, loại bỏ thao tác thủ công rườm rà cho đội cờ đỏ và giám thị.",
         highlights: [
@@ -315,7 +315,7 @@ export const projectsData = [
         title: "Tạo Khung Avatar Truyền Thông",
         subtitle: "Trình ghép khung ảnh Canvas độ phân giải cao không cần server",
         image: "./assets/generated/project-avatar-frame.jpg",
-        accent: "#4ade80",
+        accent: "#74ad8e",
         description:
             "Web app tạo khung ảnh đại diện cho các chiến dịch Câu lạc bộ Truyền thông, xử lý 100% phía trình duyệt bằng HTML5 Canvas API với thao tác phóng to/kéo căn chỉnh mượt mà và xuất ảnh độ phân giải cao.",
         highlights: [
@@ -339,7 +339,7 @@ export const projectsData = [
         title: "3D Seasons Bonsai & Camera AI",
         subtitle: "Đồ họa thủ tục WebGL kết hợp thị giác máy tính cục bộ",
         image: "./assets/generated/project-bonsai-3d.jpg",
-        accent: "#10b981",
+        accent: "#5ea37e",
         description:
             "Kiến trúc đồ họa 3D thủ tục xây dựng bằng Three.js r170+: gộp toàn bộ 67+ nhánh bonsai thành 1 draw-call duy nhất, tán lá & 220 hạt thời tiết chạy trên GPU InstancedMesh, tích hợp quét X-Ray Wireframe Hologram và nhận diện cử chỉ tay MediaPipe Hands hoàn toàn cục bộ.",
         highlights: [

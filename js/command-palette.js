@@ -126,10 +126,11 @@ export function initCommandPalette({ scrollToTarget, audioEngine, world3D, uiAct
     if (aiMessages) aiMessages.setAttribute("data-lenis-prevent", "");
 
     const aiEndpointMeta = document.querySelector('meta[name="fot-ai-endpoint"]');
-    const configuredAiEndpoint =
+    const rawAiEndpoint =
         (typeof window.FOT_AI_ENDPOINT === "string" && window.FOT_AI_ENDPOINT.trim()) ||
         (aiEndpointMeta && aiEndpointMeta.getAttribute("content")?.trim()) ||
         "";
+    const configuredAiEndpoint = rawAiEndpoint.replace(/\/+$/, "");
 
     if (aiModeBadge) {
         aiModeBadge.textContent = configuredAiEndpoint ? "Cloudflare Gemini AI" : "Local Concierge Engine";
@@ -522,9 +523,12 @@ export function initCommandPalette({ scrollToTarget, audioEngine, world3D, uiAct
                             answer = data.answer.trim();
                             sourceTag = `Cloudflare Worker • ${data.model || "gemini-4-hydrogen"}`;
                         }
+                    } else {
+                        console.warn(`[AI Concierge] Worker HTTP ${res.status}, falling back locally.`);
                     }
                 } catch (err) {
-                    console.warn("[AI Concierge] Worker unavailable, falling back locally:", err?.message || err);
+                    const reason = err?.name === "AbortError" ? "Timeout after 12s" : (err?.message || err);
+                    console.warn("[AI Concierge] Worker unavailable, falling back locally:", reason);
                 } finally {
                     clearTimeout(timer);
                 }

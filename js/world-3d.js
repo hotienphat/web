@@ -8,17 +8,17 @@ import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { projectsData } from "../data.js";
 
 const SEASON_PALETTES = {
-    spring: [0xff9ebb, 0xff70a6, 0xffb7c5, 0xfce7f3, 0xf472b6],
-    summer: [0x22c55e, 0x10b981, 0x34d399, 0x4ade80, 0x059669],
-    autumn: [0xf59e0b, 0xf97316, 0xd97706, 0xef4444, 0xb45309],
-    winter: [0x38bdf8, 0x0ea5e9, 0x7dd3fc, 0xe0f2fe, 0xf8fafc]
+    spring: [0xe5a4ba, 0xf0c4d4, 0xd88fa8, 0xf6dce5, 0xc97b96],
+    summer: [0x5ea37e, 0x85bfa0, 0x4c8c69, 0x73b390, 0x3b7254],
+    autumn: [0xcc8552, 0xdca46f, 0xb86d42, 0xd49664, 0x9c5a34],
+    winter: [0x8cb8cf, 0xbfd9e6, 0x78a5be, 0xdbe9f0, 0x638fa8]
 };
 
 const SEASON_LIGHTS = {
-    spring: { canopy: 0xff70a6, ring: 0xff8fab, crystal: 0xffb7c5 },
-    summer: { canopy: 0x22c55e, ring: 0x34d399, crystal: 0x4ade80 },
-    autumn: { canopy: 0xf59e0b, ring: 0xf97316, crystal: 0xfbbf24 },
-    winter: { canopy: 0x38bdf8, ring: 0x7dd3fc, crystal: 0xbae6fd }
+    spring: { canopy: 0xe5a4ba, ring: 0xd896ac, crystal: 0xf0c4d4 },
+    summer: { canopy: 0x63b088, ring: 0x5ea37e, crystal: 0x8bc4a7 },
+    autumn: { canopy: 0xd1945f, ring: 0xc27b48, crystal: 0xe0b282 },
+    winter: { canopy: 0x8cb8cf, ring: 0x7aa8c0, crystal: 0xbfd9e6 }
 };
 
 const BONSAI_ORIGIN = new THREE.Vector3(0, 0, -142);
@@ -50,6 +50,71 @@ function createSoftParticleTexture() {
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
+}
+
+function createSoftPetalTexture() {
+    const size = 64;
+    const c = document.createElement("canvas");
+    c.width = size;
+    c.height = size;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    ctx.save();
+    ctx.translate(size / 2, size / 2);
+    const grad = ctx.createRadialGradient(-4, -4, 2, 0, 0, size * 0.44);
+    grad.addColorStop(0, "rgba(255, 255, 255, 0.96)");
+    grad.addColorStop(0.55, "rgba(255, 255, 255, 0.68)");
+    grad.addColorStop(1, "rgba(255, 255, 255, 0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, size * 0.24, size * 0.36, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function createStudioEnvironment(renderer) {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    pmrem.compileEquirectangularShader();
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0x16221c);
+
+    const hemi = new THREE.HemisphereLight(0xd9ece2, 0x16211b, 1.4);
+    envScene.add(hemi);
+
+    const cardGeo = new THREE.PlaneGeometry(18, 12);
+    const warmSoftbox = new THREE.Mesh(
+        cardGeo,
+        new THREE.MeshBasicMaterial({ color: 0xfff5e4, side: THREE.DoubleSide })
+    );
+    warmSoftbox.position.set(14, 10, 12);
+    warmSoftbox.lookAt(0, 0, 0);
+
+    const coolSoftbox = new THREE.Mesh(
+        cardGeo,
+        new THREE.MeshBasicMaterial({ color: 0xbfe3d0, side: THREE.DoubleSide })
+    );
+    coolSoftbox.position.set(-14, 7, -10);
+    coolSoftbox.lookAt(0, 0, 0);
+
+    const overheadSoftbox = new THREE.Mesh(
+        new THREE.PlaneGeometry(24, 24),
+        new THREE.MeshBasicMaterial({ color: 0xeaf4ef, side: THREE.DoubleSide })
+    );
+    overheadSoftbox.position.set(0, 16, 0);
+    overheadSoftbox.rotation.x = Math.PI / 2;
+
+    envScene.add(warmSoftbox, coolSoftbox, overheadSoftbox);
+    const rt = pmrem.fromScene(envScene, 0.04);
+    cardGeo.dispose();
+    warmSoftbox.material.dispose();
+    coolSoftbox.material.dispose();
+    overheadSoftbox.geometry.dispose();
+    overheadSoftbox.material.dispose();
+    pmrem.dispose();
+    return rt;
 }
 
 export function createWorld3D(canvasId = "webgl-stage", options = {}) {
@@ -84,7 +149,7 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     } catch (_) {}
 
     let currentQuality = reducedMotion || isMobileInit || isSoftwareGpu ? "eco" : "balanced";
-    let baseBloomStrength = currentQuality === "ultra" ? 0.44 : 0.30;
+    let baseBloomStrength = currentQuality === "ultra" ? 0.22 : 0.16;
     let isContextLost = false;
     let isLightTheme = document.documentElement.classList.contains("light-theme");
     let themeBlend = isLightTheme ? 1 : 0;
@@ -93,25 +158,29 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = isLightTheme ? 1.0 : 1.08;
+    renderer.toneMappingExposure = isLightTheme ? 1.02 : 0.98;
     renderer.shadowMap.enabled = currentQuality === "ultra";
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
     const scene = new THREE.Scene();
-    const darkBgColor = new THREE.Color(0x070c08);
-    const lightBgColor = new THREE.Color(0xeaf5ee);
+    let studioEnvRT = createStudioEnvironment(renderer);
+    scene.environment = studioEnvRT.texture;
+    scene.environmentIntensity = isLightTheme ? 0.85 : 0.65;
+
+    const darkBgColor = new THREE.Color(0x0b100d);
+    const lightBgColor = new THREE.Color(0xf3f6f4);
     const currentBgColor = isLightTheme ? lightBgColor.clone() : darkBgColor.clone();
     scene.background = currentBgColor;
-    scene.fog = new THREE.FogExp2(currentBgColor.getHex(), isLightTheme ? 0.0066 : 0.0096);
+    scene.fog = new THREE.FogExp2(currentBgColor.getHex(), isLightTheme ? 0.0056 : 0.0082);
 
-    const camera = new THREE.PerspectiveCamera(48, window.innerWidth / Math.max(1, window.innerHeight), 0.2, 320);
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / Math.max(1, window.innerHeight), 0.5, 220);
     camera.position.set(0, 3.3, 21.8);
 
     function updateCameraProjection() {
         const aspect = window.innerWidth / Math.max(1, window.innerHeight);
         camera.aspect = aspect;
-        // Gently widen FOV on narrow portrait mobile viewports so horizontal 3D centerpieces stay framed
-        camera.fov = aspect < 0.9 ? THREE.MathUtils.clamp(48 / Math.pow(aspect, 0.34), 48, 64) : 48;
+        // Gently widen FOV on narrow portrait mobile viewports within canonical 45..58 range
+        camera.fov = aspect < 0.9 ? THREE.MathUtils.clamp(45 / Math.pow(aspect, 0.32), 45, 58) : 45;
         camera.updateProjectionMatrix();
     }
     updateCameraProjection();
@@ -158,8 +227,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         bloomPass = new UnrealBloomPass(
             new THREE.Vector2(window.innerWidth, window.innerHeight),
             baseBloomStrength,
-            0.4,
-            0.76
+            0.45,
+            0.90
         );
         composer.addPass(bloomPass);
         outputPass = new OutputPass();
@@ -169,7 +238,7 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     function applyQualitySettings(tier) {
         if (isDisposed) return;
         currentQuality = tier;
-        baseBloomStrength = tier === "ultra" ? 0.44 : 0.30;
+        baseBloomStrength = tier === "ultra" ? 0.22 : 0.16;
         if (isContextLost) return;
         const maxDpr = tier === "ultra" ? 2.0 : tier === "balanced" ? 1.5 : isSoftwareGpu ? 0.65 : 1.0;
         const dpr = isSoftwareGpu && tier === "eco" ? 0.65 : Math.min(window.devicePixelRatio || 1, maxDpr);
@@ -183,44 +252,44 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
             ensureComposer();
             composer.setPixelRatio(tier === "ultra" ? dpr : Math.min(dpr, 1.0));
             composer.setSize(window.innerWidth, window.innerHeight);
-            bloomPass.radius = tier === "ultra" ? 0.44 : 0.38;
-            bloomPass.threshold = THREE.MathUtils.lerp(0.76, 0.96, themeBlend);
-            bloomPass.strength = baseBloomStrength * THREE.MathUtils.lerp(1.0, 0.22, themeBlend);
+            bloomPass.radius = 0.45;
+            bloomPass.threshold = THREE.MathUtils.lerp(0.90, 0.96, themeBlend);
+            bloomPass.strength = baseBloomStrength * THREE.MathUtils.lerp(1.0, 0.35, themeBlend);
         }
     }
     applyQualitySettings(currentQuality);
 
     // -------------------------------------------------------------------------
-    // Global Lighting (Zero legacy purple — pure Dark Moss <-> Light Emerald)
+    // Global 3-Point Studio Lighting (Forest Obsidian <-> Mist Celadon)
     // -------------------------------------------------------------------------
-    const hemiSkyDark = new THREE.Color(0xbef5d0);
-    const hemiSkyLight = new THREE.Color(0xffffff);
-    const hemiGroundDark = new THREE.Color(0x0a1c11);
-    const hemiGroundLight = new THREE.Color(0xb8dec7);
-    const keyDarkColor = new THREE.Color(0xe9fff1);
-    const keyLightColor = new THREE.Color(0xfffef8);
-    const rimDarkColor = new THREE.Color(0x34d399);
-    const rimLightColor = new THREE.Color(0x059669);
+    const hemiSkyDark = new THREE.Color(0xd2e6da);
+    const hemiSkyLight = new THREE.Color(0xf8fbf9);
+    const hemiGroundDark = new THREE.Color(0x0f1914);
+    const hemiGroundLight = new THREE.Color(0xc5ddd0);
+    const keyDarkColor = new THREE.Color(0xf4f7f5);
+    const keyLightColor = new THREE.Color(0xfffcf5);
+    const rimDarkColor = new THREE.Color(0x63b088);
+    const rimLightColor = new THREE.Color(0x2f7a58);
 
     const hemiLight = new THREE.HemisphereLight(
         isLightTheme ? hemiSkyLight.getHex() : hemiSkyDark.getHex(),
         isLightTheme ? hemiGroundLight.getHex() : hemiGroundDark.getHex(),
-        isLightTheme ? 1.38 : 0.76
+        isLightTheme ? 1.28 : 0.85
     );
     scene.add(hemiLight);
 
     const keyLight = new THREE.DirectionalLight(
         isLightTheme ? keyLightColor.getHex() : keyDarkColor.getHex(),
-        isLightTheme ? 1.52 : 1.25
+        isLightTheme ? 1.38 : 1.15
     );
-    keyLight.position.set(18, 32, 24);
+    keyLight.position.set(18, 28, 22);
     scene.add(keyLight);
 
     const rimLight = new THREE.DirectionalLight(
         isLightTheme ? rimLightColor.getHex() : rimDarkColor.getHex(),
-        isLightTheme ? 0.52 : 0.85
+        isLightTheme ? 0.48 : 0.62
     );
-    rimLight.position.set(-20, 14, -22);
+    rimLight.position.set(-18, 12, -20);
     scene.add(rimLight);
 
     // -------------------------------------------------------------------------
@@ -235,10 +304,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         // Act 02: Lâm Đồng Highland Crystal Peak (0.16 -> 0.32) — arrives cleanly at p=0.16, clearance > 11.5m
         { p: 0.16,  cam: new THREE.Vector3(-10.8, 5.6, -13.5),  look: new THREE.Vector3(-2.8, 3.2, -25.5) },
         { p: 0.24,  cam: new THREE.Vector3(-14.2, 5.3, -24.0),  look: new THREE.Vector3(-2.8, 3.2, -25.5) },
-        { p: 0.285, cam: new THREE.Vector3(-4.5, 4.7, -38.5),   look: new THREE.Vector3(-1.6, 3.2, -56.0) },
-        // Act 03: Audio Constellation FFT (0.32 -> 0.48) — arrives cleanly at p=0.32, clearance > 13.8m
-        { p: 0.325, cam: new THREE.Vector3(9.2, 4.6, -42.5),    look: new THREE.Vector3(-1.6, 3.2, -56.0) },
-        { p: 0.415, cam: new THREE.Vector3(12.8, 4.3, -55.0),   look: new THREE.Vector3(-1.6, 3.2, -56.0) },
+        { p: 0.285, cam: new THREE.Vector3(-4.5, 4.7, -38.5),   look: new THREE.Vector3(-2.0, 2.5, -61.0) },
+        // Act 03: Audio Constellation FFT (0.32 -> 0.48) — recessed ambient constellation high in background
+        { p: 0.325, cam: new THREE.Vector3(6.8, 4.2, -45.5),    look: new THREE.Vector3(0.0, 2.2, -61.0) },
+        { p: 0.415, cam: new THREE.Vector3(8.4, 3.8, -55.0),    look: new THREE.Vector3(0.0, 2.0, -61.0) },
         { p: 0.45,  cam: new THREE.Vector3(4.5, 4.2, -65.5),    look: new THREE.Vector3(-2.0, 3.2, -92.5) },
         // Act 04: 3D Project Monoliths Panoramic Arc (0.48 -> 0.70) — arrives cleanly at p=0.48
         { p: 0.48,  cam: new THREE.Vector3(-4.8, 4.2, -71.5),   look: new THREE.Vector3(-3.4, 3.2, -93.5) },
@@ -319,10 +388,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const dustPos = new Float32Array(dustCount * 3);
     const dustColors = new Float32Array(dustCount * 3);
     const dustRand = seededRandom(202605);
-    const cEmerald = new THREE.Color(0x22c55e);
-    const cMint = new THREE.Color(0x4ade80);
-    const cTeal = new THREE.Color(0x34d399);
-    const cAmber = new THREE.Color(0xf59e0b);
+    const cEmerald = new THREE.Color(0x63b088);
+    const cMint = new THREE.Color(0x8bc4a7);
+    const cTeal = new THREE.Color(0x9db0a4);
+    const cAmber = new THREE.Color(0xcfa16e);
 
     for (let i = 0; i < dustCount; i++) {
         const z = 24 - dustRand() * 236;
@@ -341,17 +410,18 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     dustGeo.setAttribute("color", new THREE.BufferAttribute(dustColors, 3));
 
     const softParticleTex = createSoftParticleTexture();
+    const softPetalTex = createSoftPetalTexture();
     const dustDarkTint = new THREE.Color(0xffffff);
-    const dustLightTint = new THREE.Color(0x10b981);
+    const dustLightTint = new THREE.Color(0x2f7a58);
 
     const dustMat = new THREE.PointsMaterial({
-        size: isLightTheme ? 0.32 : 0.42,
+        size: isLightTheme ? 0.26 : 0.34,
         map: softParticleTex || undefined,
         alphaTest: 0.01,
         color: isLightTheme ? dustLightTint.getHex() : dustDarkTint.getHex(),
         vertexColors: true,
         transparent: true,
-        opacity: isLightTheme ? 0.26 : 0.78,
+        opacity: isLightTheme ? 0.20 : 0.45,
         depthWrite: false,
         blending: isLightTheme ? THREE.NormalBlending : THREE.AdditiveBlending
     });
@@ -368,10 +438,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         uTime: { value: 0 },
         uBass: { value: 0 },
         uIsLight: { value: themeBlend },
-        uColorDark: { value: new THREE.Color(0x0b2114) },
-        uColorLineDark: { value: new THREE.Color(0x22c55e) },
-        uColorLight: { value: new THREE.Color(0xd1ebd9) },
-        uColorLineLight: { value: new THREE.Color(0x047857) }
+        uColorDark: { value: new THREE.Color(0x101c16) },
+        uColorLineDark: { value: new THREE.Color(0x4e8f6d) },
+        uColorLight: { value: new THREE.Color(0xdce8e1) },
+        uColorLineLight: { value: new THREE.Color(0x2f7a58) }
     };
 
     const terrainGeo = new THREE.PlaneGeometry(84, 54, 48, 32);
@@ -426,12 +496,12 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     heroTerrain.position.set(0, -1.8, 3);
     act1Group.add(heroTerrain);
 
-    // 3 Concentric Floating Portal Rings (sized & centered to clear top header cleanly!)
+    // 3 Concentric Floating Portal Rings (soft brushed satin, header-cleared)
     const portalRings = [];
     const portalSpecs = [
-        { z: 6.5, r: 4.55, tube: 0.058, colorDark: 0x22c55e, colorLight: 0x059669, speed: 0.28 },
-        { z: 1.0, r: 3.65, tube: 0.050, colorDark: 0x34d399, colorLight: 0x047857, speed: -0.34 },
-        { z: -4.8, r: 2.85, tube: 0.044, colorDark: 0x4ade80, colorLight: 0x0f766e, speed: 0.42 }
+        { z: 6.5, r: 4.55, tube: 0.048, colorDark: 0x63b088, colorLight: 0x2f7a58, speed: 0.16 },
+        { z: 1.0, r: 3.65, tube: 0.042, colorDark: 0x7cbda0, colorLight: 0x3b8a67, speed: -0.20 },
+        { z: -4.8, r: 2.85, tube: 0.036, colorDark: 0x8bc4a7, colorLight: 0x4a9372, speed: 0.24 }
     ];
     portalSpecs.forEach((spec, idx) => {
         const ringGroup = new THREE.Group();
@@ -440,28 +510,28 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         const torusMat = new THREE.MeshStandardMaterial({
             color: spec.colorDark,
             emissive: spec.colorDark,
-            emissiveIntensity: 0.95,
-            roughness: 0.22,
-            metalness: 0.68
+            emissiveIntensity: 0.34,
+            roughness: 0.32,
+            metalness: 0.58
         });
-        const torus = new THREE.Mesh(new THREE.TorusGeometry(spec.r, spec.tube, 12, 64), torusMat);
+        const torus = new THREE.Mesh(new THREE.TorusGeometry(spec.r, spec.tube, 14, 72), torusMat);
         ringGroup.add(torus);
 
         const haloMat = new THREE.MeshBasicMaterial({
             color: spec.colorDark,
             transparent: true,
-            opacity: 0.34
+            opacity: 0.22
         });
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(spec.r + 0.42, 0.018, 8, 64), haloMat);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(spec.r + 0.42, 0.015, 8, 72), haloMat);
         ringGroup.add(halo);
 
-        const beaconGeo = new THREE.OctahedronGeometry(0.16, 0);
+        const beaconGeo = new THREE.SphereGeometry(0.11, 12, 12);
         const beaconMat = new THREE.MeshStandardMaterial({
-            color: 0x86efac,
+            color: 0xcfe8db,
             emissive: spec.colorDark,
-            emissiveIntensity: 1.15,
-            roughness: 0.18,
-            metalness: 0.82
+            emissiveIntensity: 0.35,
+            roughness: 0.30,
+            metalness: 0.55
         });
         for (let k = 0; k < 4; k++) {
             const a = (k / 4) * Math.PI * 2 + idx * 0.5;
@@ -508,19 +578,19 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     }
     peakGeo.computeVertexNormals();
 
-    const peakSolidDark = new THREE.Color(0x0d2b1a);
-    const peakSolidLight = new THREE.Color(0x9be2bf);
-    const peakEmissiveDark = new THREE.Color(0x0a381e);
-    const peakEmissiveLight = new THREE.Color(0x6ee7b7);
-    const peakWireDark = new THREE.Color(0x34d399);
-    const peakWireLight = new THREE.Color(0x059669);
+    const peakSolidDark = new THREE.Color(0x16261d);
+    const peakSolidLight = new THREE.Color(0xc5e0d1);
+    const peakEmissiveDark = new THREE.Color(0x183022);
+    const peakEmissiveLight = new THREE.Color(0x8bc4a7);
+    const peakWireDark = new THREE.Color(0x63b088);
+    const peakWireLight = new THREE.Color(0x2f7a58);
 
     const peakSolidMat = new THREE.MeshStandardMaterial({
         color: peakSolidDark.getHex(),
         emissive: peakEmissiveDark.getHex(),
-        emissiveIntensity: 0.46,
-        roughness: 0.36,
-        metalness: 0.48,
+        emissiveIntensity: 0.24,
+        roughness: 0.42,
+        metalness: 0.22,
         flatShading: true
     });
     const peakMesh = new THREE.Mesh(peakGeo, peakSolidMat);
@@ -530,7 +600,7 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const peakWireMat = new THREE.LineBasicMaterial({
         color: peakWireDark.getHex(),
         transparent: true,
-        opacity: 0.72
+        opacity: 0.45
     });
     const peakWire = new THREE.LineSegments(new THREE.EdgesGeometry(peakGeo, 14), peakWireMat);
     peakWire.position.copy(peakMesh.position);
@@ -546,8 +616,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     // 4 Orbiting Skill Rings
     const skillOrbitRings = [];
-    const orbitColorsDark = [0x22c55e, 0x34d399, 0x4ade80, 0x84cc16];
-    const orbitColorsLight = [0x047857, 0x059669, 0x0f766e, 0x4d7c0f];
+    const orbitColorsDark = [0x63b088, 0x8bc4a7, 0x74ad8e, 0xcfa16e];
+    const orbitColorsLight = [0x2f7a58, 0x4a9372, 0x3b785c, 0xa4723d];
     for (let i = 0; i < 4; i++) {
         const orbitGrp = new THREE.Group();
         orbitGrp.position.y = 2.6 + i * 0.8;
@@ -558,26 +628,26 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         const ringM = new THREE.MeshBasicMaterial({
             color: orbitColorsDark[i],
             transparent: true,
-            opacity: 0.55
+            opacity: 0.36
         });
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.032, 8, 72), ringM);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.026, 8, 72), ringM);
         ring.rotation.x = Math.PI / 2;
         orbitGrp.add(ring);
 
         const satMat = new THREE.MeshStandardMaterial({
-            color: 0xdcfce7,
+            color: 0xdce8e0,
             emissive: orbitColorsDark[i],
-            emissiveIntensity: 1.25,
-            roughness: 0.2,
-            metalness: 0.78
+            emissiveIntensity: 0.34,
+            roughness: 0.32,
+            metalness: 0.56
         });
-        const sat = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), satMat);
+        const sat = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 12), satMat);
         sat.position.set(r, 0, 0);
         orbitGrp.add(sat);
 
         orbitGrp.userData = {
             baseY: 2.2 + i * 0.65,
-            speed: (i % 2 === 0 ? 0.35 : -0.42) * (1 + i * 0.12),
+            speed: (i % 2 === 0 ? 0.22 : -0.26) * (1 + i * 0.08),
             ringMat: ringM,
             satMat,
             cDark: new THREE.Color(orbitColorsDark[i]),
@@ -587,41 +657,41 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         skillOrbitRings.push(orbitGrp);
     }
 
-    const peakLight = new THREE.PointLight(0x22c55e, 2.6, 30, 1.6);
+    const peakLight = new THREE.PointLight(0x63b088, 3.2, 42, 2.0);
     peakLight.position.set(0, 7.2, 2);
     act2Group.add(peakLight);
 
     // =========================================================================
-    // ACT 03: AUDIO CONSTELLATION FFT (center: -1.6, 3.2, -56)
+    // ACT 03: AUDIO CONSTELLATION FFT (ambient upper-left sky: -14.2, 6.2, -68.0 — clear of Bento UI!)
     // =========================================================================
     const act3Group = new THREE.Group();
-    act3Group.position.set(-1.6, 3.2, -56);
+    act3Group.position.set(-14.2, 6.2, -68.0);
+    act3Group.scale.setScalar(0.56);
     scene.add(act3Group);
 
-    const coreDarkCol = new THREE.Color(0x0e3b24);
-    const coreLightCol = new THREE.Color(0x059669);
-    const coreEmissiveDark = new THREE.Color(0x22c55e);
-    const coreEmissiveLight = new THREE.Color(0x047857);
+    const coreDarkCol = new THREE.Color(0x1b3426);
+    const coreLightCol = new THREE.Color(0x2f7a58);
+    const coreEmissiveDark = new THREE.Color(0x4f9974);
+    const coreEmissiveLight = new THREE.Color(0x3b8a67);
 
-    const coreGeo = new THREE.IcosahedronGeometry(1.75, 1);
+    const coreGeo = new THREE.IcosahedronGeometry(1.65, 2);
     const coreMat = new THREE.MeshStandardMaterial({
         color: coreDarkCol.getHex(),
         emissive: coreEmissiveDark.getHex(),
-        emissiveIntensity: 0.65,
-        roughness: 0.25,
-        metalness: 0.68,
-        flatShading: true
+        emissiveIntensity: 0.28,
+        roughness: 0.36,
+        metalness: 0.22
     });
     const audioCore = new THREE.Mesh(coreGeo, coreMat);
     act3Group.add(audioCore);
 
     const audioCoreWireMat = new THREE.MeshBasicMaterial({
-        color: 0x34d399,
+        color: 0x63b088,
         wireframe: true,
         transparent: true,
-        opacity: 0.45
+        opacity: 0.22
     });
-    const audioCoreWire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.15, 1), audioCoreWireMat);
+    const audioCoreWire = new THREE.Mesh(new THREE.IcosahedronGeometry(2.05, 1), audioCoreWireMat);
     act3Group.add(audioCoreWire);
 
     const nodeCount = 44;
@@ -640,16 +710,16 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         );
     }
 
-    const nodeMatDarkCol = new THREE.Color(0x86efac);
-    const nodeMatLightCol = new THREE.Color(0x047857);
+    const nodeMatDarkCol = new THREE.Color(0x9ec8b2);
+    const nodeMatLightCol = new THREE.Color(0x2f7a58);
     const nodeMat = new THREE.MeshStandardMaterial({
         color: nodeMatDarkCol.getHex(),
-        emissive: 0x22c55e,
-        emissiveIntensity: 0.72,
-        roughness: 0.25,
-        metalness: 0.74
+        emissive: 0x63b088,
+        emissiveIntensity: 0.30,
+        roughness: 0.36,
+        metalness: 0.45
     });
-    const nodeMesh = new THREE.InstancedMesh(new THREE.OctahedronGeometry(0.24, 0), nodeMat, nodeCount);
+    const nodeMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.17, 1), nodeMat, nodeCount);
     const nodeDummy = new THREE.Object3D();
     for (let i = 0; i < nodeCount; i++) {
         nodeDummy.position.copy(nodePositions[i]);
@@ -673,18 +743,18 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     }
     const filamentGeo = new THREE.BufferGeometry();
     filamentGeo.setAttribute("position", new THREE.Float32BufferAttribute(filamentVerts, 3));
-    const filamentDarkCol = new THREE.Color(0x34d399);
-    const filamentLightCol = new THREE.Color(0x047857);
+    const filamentDarkCol = new THREE.Color(0x63b088);
+    const filamentLightCol = new THREE.Color(0x2f7a58);
     const filamentMat = new THREE.LineBasicMaterial({
         color: isLightTheme ? filamentLightCol.getHex() : filamentDarkCol.getHex(),
         transparent: true,
-        opacity: 0.34,
+        opacity: 0.22,
         blending: isLightTheme ? THREE.NormalBlending : THREE.AdditiveBlending
     });
     const constellationLines = new THREE.LineSegments(filamentGeo, filamentMat);
     act3Group.add(constellationLines);
 
-    const audioLight = new THREE.PointLight(0x34d399, 2.2, 28, 1.6);
+    const audioLight = new THREE.PointLight(0x63b088, 2.8, 38, 2.0);
     act3Group.add(audioLight);
 
     // =========================================================================
@@ -702,10 +772,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     const arcRadius = 15.5;
     const arcAngles = [-0.66, -0.22, 0.22, 0.66];
-    const monolithBackDark = new THREE.Color(0x0a140d);
-    const monolithBackLight = new THREE.Color(0xd1e7da);
-    const monolithRailDark = new THREE.Color(0x22c55e);
-    const monolithRailLight = new THREE.Color(0x047857);
+    const monolithBackDark = new THREE.Color(0x101914);
+    const monolithBackLight = new THREE.Color(0xdbe8e1);
+    const monolithRailDark = new THREE.Color(0x63b088);
+    const monolithRailLight = new THREE.Color(0x2f7a58);
 
     act4Group.updateMatrixWorld(true);
 
@@ -753,26 +823,26 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         screenMesh.position.z = 0.02;
         mGroup.add(screenMesh);
 
-        // Glowing emerald frame rails (top & bottom)
+        // Brushed satin frame rails (restrained, zero neon glare behind UI)
         const railMat = new THREE.MeshStandardMaterial({
             color: monolithRailDark.getHex(),
             emissive: monolithRailDark.getHex(),
-            emissiveIntensity: 0.85,
-            roughness: 0.25,
-            metalness: 0.76
+            emissiveIntensity: 0.28,
+            roughness: 0.34,
+            metalness: 0.58
         });
-        const railGeo = new THREE.BoxGeometry(5.02, 0.075, 0.15);
+        const railGeo = new THREE.BoxGeometry(5.0, 0.055, 0.14);
         const topRail = new THREE.Mesh(railGeo, railMat);
-        topRail.position.set(0, 1.48, 0.05);
+        topRail.position.set(0, 1.46, 0.05);
         const botRail = new THREE.Mesh(railGeo, railMat);
-        botRail.position.set(0, -1.48, 0.05);
+        botRail.position.set(0, -1.46, 0.05);
         mGroup.add(topRail, botRail);
 
-        // Obsidian / Frosted-Jade backplate
+        // Obsidian / Frosted-Celadon stone backplate
         const backPlateMat = new THREE.MeshStandardMaterial({
             color: monolithBackDark.getHex(),
-            roughness: 0.5,
-            metalness: 0.35,
+            roughness: 0.42,
+            metalness: 0.22,
             transparent: true,
             opacity: 0.88
         });
@@ -794,7 +864,7 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         monoliths.push(mGroup);
     });
 
-    const galleryLight = new THREE.PointLight(0x34d399, 2.2, 36, 1.5);
+    const galleryLight = new THREE.PointLight(0x8bc4a7, 3.2, 44, 2.0);
     galleryLight.position.set(0, 5.2, 8);
     act4Group.add(galleryLight);
 
@@ -808,27 +878,27 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const islandGroup = new THREE.Group();
     act5Group.add(islandGroup);
 
-    const islandRockDark = new THREE.Color(0x0e1d13);
-    const islandRockLight = new THREE.Color(0x335340);
-    const islandMossDark = new THREE.Color(0x16321f);
-    const islandMossLight = new THREE.Color(0x2d6a4f);
+    const islandRockDark = new THREE.Color(0x161f1a);
+    const islandRockLight = new THREE.Color(0x4f685a);
+    const islandMossDark = new THREE.Color(0x233d2e);
+    const islandMossLight = new THREE.Color(0x4b7d62);
 
-    const islandRockGeo = new THREE.CylinderGeometry(12.8, 9.6, 2.4, 28);
+    const islandRockGeo = new THREE.CylinderGeometry(12.8, 9.6, 2.4, 32);
     const islandRockMat = new THREE.MeshStandardMaterial({
         color: islandRockDark.getHex(),
-        roughness: 0.85,
-        metalness: 0.16,
+        roughness: 0.78,
+        metalness: 0.10,
         flatShading: true
     });
     const islandRock = new THREE.Mesh(islandRockGeo, islandRockMat);
     islandRock.position.y = -1.2;
     islandGroup.add(islandRock);
 
-    const islandMossGeo = new THREE.CylinderGeometry(12.6, 12.6, 0.36, 28);
+    const islandMossGeo = new THREE.CylinderGeometry(12.6, 12.6, 0.36, 32);
     const islandMossMat = new THREE.MeshStandardMaterial({
         color: islandMossDark.getHex(),
-        roughness: 0.78,
-        metalness: 0.08
+        roughness: 0.84,
+        metalness: 0.04
     });
     const islandMoss = new THREE.Mesh(islandMossGeo, islandMossMat);
     islandMoss.position.y = 0.06;
@@ -837,24 +907,24 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const ringMat = new THREE.MeshStandardMaterial({
         color: SEASON_LIGHTS.spring.ring,
         emissive: SEASON_LIGHTS.spring.ring,
-        emissiveIntensity: 0.9,
-        roughness: 0.25,
-        metalness: 0.62
+        emissiveIntensity: 0.24,
+        roughness: 0.36,
+        metalness: 0.56
     });
-    const islandRing = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.16, 16, 64), ringMat);
+    const islandRing = new THREE.Mesh(new THREE.TorusGeometry(13.4, 0.055, 14, 72), ringMat);
     islandRing.rotation.x = Math.PI / 2;
     islandRing.position.y = -0.45;
     islandGroup.add(islandRing);
 
-    // 7 Orbiting Floating Crystals around Bonsai Island
+    // 7 Orbiting Floating Botanical Stones around Bonsai Island
     const bonsaiCrystalMat = new THREE.MeshStandardMaterial({
-        color: 0x34d399,
-        emissive: 0x22c55e,
-        emissiveIntensity: 0.7,
-        roughness: 0.2,
-        metalness: 0.78
+        color: 0x8bc4a7,
+        emissive: 0x63b088,
+        emissiveIntensity: 0.22,
+        roughness: 0.36,
+        metalness: 0.35
     });
-    const bonsaiCrystalGeo = new THREE.OctahedronGeometry(0.62, 0);
+    const bonsaiCrystalGeo = new THREE.IcosahedronGeometry(0.32, 1);
     const bonsaiCrystals = [];
     const crysRand = seededRandom(5505);
     for (let i = 0; i < 7; i++) {
@@ -895,20 +965,26 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         const endPoint = startPoint.clone().addScaledVector(dir, length);
 
         if (level <= 3) {
-            const clusterCount = level === 1 ? 4 : level === 2 ? 3 : 2;
+            const clusterCount = level === 1 ? 5 : level === 2 ? 3 : 2;
             for (let c = 0; c < clusterCount; c++) {
-                const baseSize = radius * (4.8 + treeRand() * 2.8);
-                const spread = baseSize * 0.72;
+                const baseSize = radius * (4.4 + treeRand() * 2.4);
+                const spread = baseSize * 0.92;
                 leafData.push({
                     position: endPoint.clone().add(
                         new THREE.Vector3(
                             (treeRand() - 0.5) * spread,
-                            (treeRand() - 0.5) * spread * 0.65,
+                            (treeRand() - 0.5) * spread * 0.28,
                             (treeRand() - 0.5) * spread
                         )
                     ),
-                    rotation: new THREE.Euler(treeRand() * Math.PI, treeRand() * Math.PI, treeRand() * Math.PI),
-                    baseScale: baseSize * (0.8 + treeRand() * 0.4),
+                    rotation: new THREE.Euler(
+                        (treeRand() - 0.5) * 0.22,
+                        treeRand() * Math.PI * 2,
+                        (treeRand() - 0.5) * 0.22
+                    ),
+                    scaleX: baseSize * (1.38 + treeRand() * 0.34),
+                    scaleY: baseSize * (0.48 + treeRand() * 0.14),
+                    scaleZ: baseSize * (1.24 + treeRand() * 0.32),
                     phase: treeRand() * Math.PI * 2,
                     paletteIndex: Math.floor(treeRand() * 5)
                 });
@@ -917,30 +993,36 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
         const childCount = level >= 4 ? 3 : 2;
         for (let i = 0; i < childCount; i++) {
-            const spreadAngle = (0.42 + treeRand() * 0.30) * Math.PI;
+            const spreadAngle = (0.44 + treeRand() * 0.32) * Math.PI;
             const axis = new THREE.Vector3(
                 (treeRand() - 0.5) * 2,
-                (treeRand() - 0.5) * 0.45,
+                (treeRand() - 0.5) * 0.4,
                 (treeRand() - 0.5) * 2
             ).normalize();
             const newDir = dir
                 .clone()
-                .applyAxisAngle(axis, (treeRand() - 0.5) * spreadAngle + 0.32)
+                .applyAxisAngle(axis, (treeRand() - 0.5) * spreadAngle + 0.36)
                 .normalize();
-            // Encourage graceful sculpted Bonsai horizontal canopy spread (keeps crown inside viewport!)
-            newDir.y = Math.max(0.14, newDir.y * 0.84);
+            // Graceful asymmetrical Moyogi bonsai cloud spread
+            newDir.y = Math.max(0.12, newDir.y * 0.80);
             newDir.normalize();
             buildProceduralBranch(
                 endPoint,
                 newDir,
-                length * (0.69 + treeRand() * 0.13),
-                radius * 0.65,
+                length * (0.71 + treeRand() * 0.13),
+                radius * 0.64,
                 level - 1
             );
         }
     }
 
-    buildProceduralBranch(new THREE.Vector3(0, 0.2, 0), new THREE.Vector3(0, 1, 0), 3.65, 0.92, 5);
+    buildProceduralBranch(
+        new THREE.Vector3(-0.35, 0.2, 0),
+        new THREE.Vector3(0.14, 0.98, 0.04).normalize(),
+        3.45,
+        0.78,
+        5
+    );
 
     const rawMergedBranches = branchGeometries.length > 0 ? mergeGeometries(branchGeometries, false) : null;
     branchGeometries.forEach((g) => g.dispose());
@@ -954,10 +1036,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     // Start OPAQUE (transparent toggled dynamically ONLY during X-Ray -> eliminates depth-sorting artifacts!)
     const trunkMat = new THREE.MeshStandardMaterial({
-        color: 0x452b1a,
-        roughness: 0.86,
-        metalness: 0.08,
-        flatShading: true,
+        color: 0x4b3527,
+        roughness: 0.82,
+        metalness: 0.05,
+        flatShading: false,
         transparent: false,
         depthWrite: true,
         opacity: 1
@@ -1023,8 +1105,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     xrayIslandWire.visible = false;
     islandGroup.add(xrayIslandWire);
 
-    const scanRingDark = new THREE.Color(0x38bdf8);
-    const scanRingLight = new THREE.Color(0x0284c7);
+    const scanRingDark = new THREE.Color(0x8bc4a7);
+    const scanRingLight = new THREE.Color(0x2f7a58);
     const scanRingMat = new THREE.MeshBasicMaterial({
         color: isLightTheme ? scanRingLight.getHex() : scanRingDark.getHex(),
         transparent: true,
@@ -1032,14 +1114,14 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         depthWrite: false,
         blending: isLightTheme ? THREE.NormalBlending : THREE.AdditiveBlending
     });
-    const scanRing = new THREE.Mesh(new THREE.TorusGeometry(11.4, 0.09, 10, 72), scanRingMat);
+    const scanRing = new THREE.Mesh(new THREE.TorusGeometry(11.4, 0.075, 10, 72), scanRingMat);
     scanRing.rotation.x = Math.PI / 2;
     scanRing.position.y = 6.0;
     scanRing.visible = false;
     act5Group.add(scanRing);
 
-    // GPU-Animated InstancedMesh Foliage (Zero per-frame CPU matrix loop!)
-    const leafGeo = new THREE.DodecahedronGeometry(1, 0);
+    // GPU-Animated InstancedMesh Foliage — layered Moyogi cloud pads (Icosahedron detail=2, smooth shading)
+    const leafGeo = new THREE.IcosahedronGeometry(1, 2);
     const leafPhases = new Float32Array(leafData.length);
     for (let i = 0; i < leafData.length; i++) leafPhases[i] = leafData[i].phase;
     leafGeo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(leafPhases, 1));
@@ -1049,9 +1131,9 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         uAudioBass: { value: 0 }
     };
     const leafMat = new THREE.MeshStandardMaterial({
-        roughness: 0.44,
-        metalness: 0.08,
-        flatShading: true,
+        roughness: 0.72,
+        metalness: 0.05,
+        flatShading: false,
         transparent: false,
         depthWrite: true,
         opacity: 1
@@ -1124,11 +1206,11 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         const d = leafData[i];
         tmpObj.position.copy(d.position);
         tmpObj.rotation.copy(d.rotation);
-        tmpObj.scale.setScalar(d.baseScale);
+        tmpObj.scale.set(d.scaleX, d.scaleY, d.scaleZ);
         tmpObj.updateMatrix();
         leafInstancedMesh.setMatrixAt(i, tmpObj.matrix);
         // Slightly expand X-Ray leaf wireframe instances (1.025x) to eliminate Z-fighting against solid canopy
-        tmpObj.scale.setScalar(d.baseScale * 1.025);
+        tmpObj.scale.set(d.scaleX * 1.025, d.scaleY * 1.025, d.scaleZ * 1.025);
         tmpObj.updateMatrix();
         leafXrayMesh.setMatrixAt(i, tmpObj.matrix);
     }
@@ -1175,16 +1257,18 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     const weatherUniforms = {
         uWeatherTime: { value: 0 },
-        uWeatherScale: { value: new THREE.Vector2(1.0, 1.35) },
-        uWeatherSpeed: { value: new THREE.Vector2(-2.0, -1.5) },
+        uWeatherScale: { value: new THREE.Vector2(0.82, 1.08) },
+        uWeatherSpeed: { value: new THREE.Vector2(-1.15, -0.85) },
         uWeatherBounds: { value: new THREE.Vector4(-2.0, 26.0, 15.0, 15.0) }
     };
 
     const weatherMat = new THREE.MeshBasicMaterial({
         color: 0xffffff,
+        map: softPetalTex || undefined,
+        alphaTest: 0.04,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.86,
+        opacity: 0.78,
         depthWrite: false
     });
     weatherMat.customProgramCacheKey = () => "bonsai-weather-gpu-v1";
@@ -1263,11 +1347,11 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     if (reducedMotion) weatherInstanced.visible = false;
     act5Group.add(weatherInstanced);
 
-    const canopyLight = new THREE.PointLight(SEASON_LIGHTS.spring.canopy, 2.6, 38, 1.7);
+    const canopyLight = new THREE.PointLight(SEASON_LIGHTS.spring.canopy, 3.6, 46, 2.0);
     canopyLight.position.set(0, 9.2, 0);
     act5Group.add(canopyLight);
 
-    const underLight = new THREE.PointLight(0x22c55e, 1.8, 32, 1.8);
+    const underLight = new THREE.PointLight(0x63b088, 2.4, 38, 2.0);
     underLight.position.set(0, -4.2, 0);
     act5Group.add(underLight);
 
@@ -1279,39 +1363,39 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     function updateWeatherColors(season, lightMode) {
         if (season === "spring") {
-            weatherUniforms.uWeatherScale.value.set(1.0, 1.35);
-            weatherUniforms.uWeatherSpeed.value.set(-2.0, -1.5);
+            weatherUniforms.uWeatherScale.value.set(0.84, 1.12);
+            weatherUniforms.uWeatherSpeed.value.set(-1.15, -0.85);
         } else if (season === "summer") {
-            weatherUniforms.uWeatherScale.value.set(0.65, 0.65);
-            weatherUniforms.uWeatherSpeed.value.set(1.3, 1.12);
+            weatherUniforms.uWeatherScale.value.set(0.55, 0.55);
+            weatherUniforms.uWeatherSpeed.value.set(0.75, 0.65);
         } else if (season === "autumn") {
-            weatherUniforms.uWeatherScale.value.set(1.18, 1.48);
-            weatherUniforms.uWeatherSpeed.value.set(-2.5, -1.5);
+            weatherUniforms.uWeatherScale.value.set(0.95, 1.18);
+            weatherUniforms.uWeatherSpeed.value.set(-1.40, -0.85);
         } else {
-            weatherUniforms.uWeatherScale.value.set(0.64, 0.64);
-            weatherUniforms.uWeatherSpeed.value.set(-1.6, -0.96);
+            weatherUniforms.uWeatherScale.value.set(0.58, 0.58);
+            weatherUniforms.uWeatherSpeed.value.set(-0.92, -0.56);
         }
 
         for (let i = 0; i < weatherCount; i++) {
             if (season === "spring") {
                 tmpColor.setHex(
                     lightMode
-                        ? i % 2 === 0 ? 0xf472b6 : 0xe11d74
-                        : i % 2 === 0 ? 0xffb7c5 : 0xff70a6
+                        ? i % 2 === 0 ? 0xd88fa8 : 0xc97b96
+                        : i % 2 === 0 ? 0xf0c4d4 : 0xe5a4ba
                 );
             } else if (season === "summer") {
                 tmpColor.setHex(
                     lightMode
-                        ? i % 2 === 0 ? 0x059669 : 0x16a34a
-                        : i % 2 === 0 ? 0x4ade80 : 0xfef08a
+                        ? i % 2 === 0 ? 0x2f7a58 : 0x5ea37e
+                        : i % 2 === 0 ? 0x85bfa0 : 0x63b088
                 );
             } else if (season === "autumn") {
-                tmpColor.setHex([0xf59e0b, 0xf97316, 0xef4444][i % 3]);
+                tmpColor.setHex([0xcc8552, 0xdca46f, 0xb86d42][i % 3]);
             } else {
                 tmpColor.setHex(
                     lightMode
-                        ? i % 3 === 0 ? 0x0284c7 : 0x38bdf8
-                        : i % 3 === 0 ? 0x7dd3fc : 0xffffff
+                        ? i % 3 === 0 ? 0x5f8ea6 : 0x8cb8cf
+                        : i % 3 === 0 ? 0x8cb8cf : 0xbfd9e6
                 );
             }
             weatherInstanced.setColorAt(i, tmpColor);
@@ -1350,8 +1434,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     // ACT 06: TWILIGHT COFFEE HORIZON (positioned cleanly in open upper-left sky on desktop!)
     // =========================================================================
     const act6Group = new THREE.Group();
-    act6Group.position.set(isMobileInit ? 0.0 : -6.2, isMobileInit ? 4.2 : 2.5, -188);
-    act6Group.scale.setScalar(1.04);
+    act6Group.position.set(isMobileInit ? 0.0 : -11.2, isMobileInit ? 4.2 : 5.2, -188);
+    act6Group.scale.setScalar(isMobileInit ? 0.92 : 0.78);
     scene.add(act6Group);
 
     const cupPoints = [
@@ -1365,17 +1449,17 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         new THREE.Vector2(1.38, 0.32),
         new THREE.Vector2(0.0, 0.32)
     ];
-    const cupDarkCol = new THREE.Color(0x16261c);
-    const cupLightCol = new THREE.Color(0xf2fbf5);
-    const saucerDarkCol = new THREE.Color(0x0f1f15);
-    const saucerLightCol = new THREE.Color(0x86d9b1);
-    const rimAmberDark = new THREE.Color(0xf59e0b);
-    const rimAmberLight = new THREE.Color(0xf59e0b);
+    const cupDarkCol = new THREE.Color(0x3a5244);
+    const cupLightCol = new THREE.Color(0xf0f4f1);
+    const saucerDarkCol = new THREE.Color(0x1f2e25);
+    const saucerLightCol = new THREE.Color(0xc5ddd0);
+    const rimAmberDark = new THREE.Color(0xcfa16e);
+    const rimAmberLight = new THREE.Color(0xa4723d);
 
     const cupMat = new THREE.MeshStandardMaterial({
         color: cupDarkCol.getHex(),
-        roughness: 0.28,
-        metalness: 0.32
+        roughness: 0.34,
+        metalness: 0.16
     });
     const cupMesh = new THREE.Mesh(new THREE.LatheGeometry(cupPoints, 40), cupMat);
     cupMesh.position.y = 0.35;
@@ -1390,10 +1474,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         new THREE.CircleGeometry(1.88, 36),
         new THREE.MeshStandardMaterial({
             color: 0x4b2910,
-            emissive: 0x78350f,
-            emissiveIntensity: 0.52,
-            roughness: 0.15,
-            metalness: 0.28
+            emissive: 0x6b3a16,
+            emissiveIntensity: 0.28,
+            roughness: 0.20,
+            metalness: 0.16
         })
     );
     coffeeLiquid.rotation.x = -Math.PI / 2;
@@ -1402,8 +1486,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     const saucerMat = new THREE.MeshStandardMaterial({
         color: saucerDarkCol.getHex(),
-        roughness: 0.35,
-        metalness: 0.38
+        roughness: 0.38,
+        metalness: 0.18
     });
     const saucer = new THREE.Mesh(new THREE.CylinderGeometry(3.5, 2.3, 0.28, 40), saucerMat);
     saucer.position.y = 0.14;
@@ -1412,9 +1496,11 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const saucerRimMat = new THREE.MeshStandardMaterial({
         color: rimAmberDark.getHex(),
         emissive: rimAmberDark.getHex(),
-        emissiveIntensity: 0.95
+        emissiveIntensity: 0.32,
+        roughness: 0.34,
+        metalness: 0.52
     });
-    const saucerRim = new THREE.Mesh(new THREE.TorusGeometry(3.52, 0.048, 10, 64), saucerRimMat);
+    const saucerRim = new THREE.Mesh(new THREE.TorusGeometry(3.52, 0.042, 10, 64), saucerRimMat);
     saucerRim.rotation.x = Math.PI / 2;
     saucerRim.position.y = 0.28;
     act6Group.add(saucerRim);
@@ -1423,7 +1509,7 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const twilightHaloMat = new THREE.MeshBasicMaterial({
         color: rimAmberDark.getHex(),
         transparent: true,
-        opacity: 0.32
+        opacity: 0.22
     });
     const twilightHalo = new THREE.Mesh(new THREE.TorusGeometry(4.65, 0.024, 8, 72), twilightHaloMat);
     twilightHalo.rotation.x = Math.PI / 2;
@@ -1479,10 +1565,10 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
                 float d = length(gl_PointCoord - vec2(0.5));
                 float soft = 1.0 - smoothstep(0.05, 0.5, d);
                 float fade = sin(vLife * 3.14159);
-                vec3 darkCol = mix(vec3(0.96, 0.72, 0.34), vec3(0.18, 0.72, 0.48), vLife * 0.42);
-                vec3 lightCol = mix(vec3(0.96, 0.68, 0.24), vec3(0.20, 0.76, 0.56), vLife * 0.45);
+                vec3 darkCol = mix(vec3(0.84, 0.68, 0.46), vec3(0.54, 0.76, 0.64), vLife * 0.45);
+                vec3 lightCol = mix(vec3(0.72, 0.56, 0.36), vec3(0.36, 0.62, 0.48), vLife * 0.45);
                 vec3 col = mix(darkCol, lightCol, uIsLight);
-                float alpha = soft * fade * mix(0.28, 0.14, uIsLight);
+                float alpha = soft * fade * mix(0.22, 0.14, uIsLight);
                 gl_FragColor = vec4(col, alpha);
             }
         `
@@ -1490,8 +1576,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const steamPoints = new THREE.Points(steamGeo, steamMat);
     act6Group.add(steamPoints);
 
-    const twilightWarmLight = new THREE.PointLight(0xf59e0b, 2.8, 36, 1.5);
-    twilightWarmLight.position.set(4, 6.5, 5);
+    const twilightWarmLight = new THREE.PointLight(0xcfa16e, 3.8, 44, 2.0);
+    twilightWarmLight.position.set(4.5, 6.2, 6.2);
     act6Group.add(twilightWarmLight);
 
     // =========================================================================
@@ -1624,27 +1710,28 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         currentBgColor.copy(darkBgColor).lerp(lightBgColor, b);
         scene.background.copy(currentBgColor);
         scene.fog.color.copy(currentBgColor);
-        scene.fog.density = THREE.MathUtils.lerp(0.0096, 0.0066, b);
+        scene.fog.density = THREE.MathUtils.lerp(0.0082, 0.0056, b);
+        scene.environmentIntensity = THREE.MathUtils.lerp(0.65, 0.85, b);
 
-        renderer.toneMappingExposure = THREE.MathUtils.lerp(1.08, 1.0, b);
+        renderer.toneMappingExposure = THREE.MathUtils.lerp(0.98, 1.02, b);
 
         hemiLight.color.lerpColors(hemiSkyDark, hemiSkyLight, b);
         hemiLight.groundColor.lerpColors(hemiGroundDark, hemiGroundLight, b);
-        hemiLight.intensity = THREE.MathUtils.lerp(0.76, 1.38, b);
+        hemiLight.intensity = THREE.MathUtils.lerp(0.85, 1.28, b);
 
         keyLight.color.lerpColors(keyDarkColor, keyLightColor, b);
-        keyLight.intensity = THREE.MathUtils.lerp(1.25, 1.52, b);
+        keyLight.intensity = THREE.MathUtils.lerp(1.15, 1.38, b);
 
         rimLight.color.lerpColors(rimDarkColor, rimLightColor, b);
-        rimLight.intensity = THREE.MathUtils.lerp(0.85, 0.52, b);
+        rimLight.intensity = THREE.MathUtils.lerp(0.62, 0.48, b);
 
         dustMat.color.lerpColors(dustDarkTint, dustLightTint, b);
-        dustMat.opacity = THREE.MathUtils.lerp(0.78, 0.26, b);
-        dustMat.size = THREE.MathUtils.lerp(0.42, 0.32, b);
+        dustMat.opacity = THREE.MathUtils.lerp(0.45, 0.20, b);
+        dustMat.size = THREE.MathUtils.lerp(0.34, 0.26, b);
 
         if (bloomPass) {
-            bloomPass.threshold = THREE.MathUtils.lerp(0.76, 0.96, b);
-            bloomPass.strength = baseBloomStrength * THREE.MathUtils.lerp(1.0, 0.22, b);
+            bloomPass.threshold = THREE.MathUtils.lerp(0.90, 0.96, b);
+            bloomPass.strength = baseBloomStrength * THREE.MathUtils.lerp(1.0, 0.35, b);
         }
 
         terrainUniforms.uIsLight.value = b;
@@ -1656,36 +1743,37 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
             const u = rg.userData;
             u.torusMat.color.lerpColors(u.cDark, u.cLight, b);
             u.torusMat.emissive.lerpColors(u.cDark, u.cLight, b);
-            u.torusMat.emissiveIntensity = THREE.MathUtils.lerp(0.95, 0.24, b);
+            u.torusMat.emissiveIntensity = THREE.MathUtils.lerp(0.34, 0.16, b);
             u.haloMat.color.lerpColors(u.cDark, u.cLight, b);
-            u.haloMat.opacity = THREE.MathUtils.lerp(0.34, 0.52, b);
+            u.haloMat.opacity = THREE.MathUtils.lerp(0.22, 0.32, b);
             u.beaconMat.emissive.lerpColors(u.cDark, u.cLight, b);
-            u.beaconMat.emissiveIntensity = THREE.MathUtils.lerp(1.15, 0.3, b);
+            u.beaconMat.emissiveIntensity = THREE.MathUtils.lerp(0.35, 0.18, b);
         });
 
-        // Act 02 Peak & Skill Rings (airy crystalline emerald quartz in Light Theme so title stays crisp!)
+        // Act 02 Peak & Skill Rings
         peakSolidMat.color.lerpColors(peakSolidDark, peakSolidLight, b);
         peakSolidMat.emissive.lerpColors(peakEmissiveDark, peakEmissiveLight, b);
-        peakSolidMat.emissiveIntensity = THREE.MathUtils.lerp(0.46, 0.16, b);
-        peakSolidMat.metalness = THREE.MathUtils.lerp(0.48, 0.16, b);
+        peakSolidMat.emissiveIntensity = THREE.MathUtils.lerp(0.24, 0.12, b);
+        peakSolidMat.metalness = THREE.MathUtils.lerp(0.22, 0.14, b);
         peakWireMat.color.lerpColors(peakWireDark, peakWireLight, b);
-        peakWireMat.opacity = THREE.MathUtils.lerp(0.72, 0.58, b);
+        peakWireMat.opacity = THREE.MathUtils.lerp(0.45, 0.42, b);
         skillOrbitRings.forEach((og) => {
             const u = og.userData;
             u.ringMat.color.lerpColors(u.cDark, u.cLight, b);
-            u.ringMat.opacity = THREE.MathUtils.lerp(0.55, 0.72, b);
+            u.ringMat.opacity = THREE.MathUtils.lerp(0.36, 0.48, b);
             u.satMat.emissive.lerpColors(u.cDark, u.cLight, b);
-            u.satMat.emissiveIntensity = THREE.MathUtils.lerp(1.25, 0.35, b);
+            u.satMat.emissiveIntensity = THREE.MathUtils.lerp(0.34, 0.18, b);
         });
 
         // Act 03 Audio Constellation
         coreMat.color.lerpColors(coreDarkCol, coreLightCol, b);
         coreMat.emissive.lerpColors(coreEmissiveDark, coreEmissiveLight, b);
+        coreMat.emissiveIntensity = THREE.MathUtils.lerp(0.28, 0.14, b);
         audioCoreWireMat.color.lerpColors(filamentDarkCol, filamentLightCol, b);
-        audioCoreWireMat.opacity = THREE.MathUtils.lerp(0.45, 0.65, b);
+        audioCoreWireMat.opacity = THREE.MathUtils.lerp(0.22, 0.36, b);
         nodeMat.color.lerpColors(nodeMatDarkCol, nodeMatLightCol, b);
         nodeMat.emissive.lerpColors(coreEmissiveDark, coreEmissiveLight, b);
-        nodeMat.emissiveIntensity = THREE.MathUtils.lerp(0.72, 0.25, b);
+        nodeMat.emissiveIntensity = THREE.MathUtils.lerp(0.30, 0.16, b);
         filamentMat.color.lerpColors(filamentDarkCol, filamentLightCol, b);
 
         // Act 04 Monoliths
@@ -1699,22 +1787,22 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         // Act 05 Bonsai Island & Scan Ring
         islandRockMat.color.lerpColors(islandRockDark, islandRockLight, b);
         islandMossMat.color.lerpColors(islandMossDark, islandMossLight, b);
-        ringMat.emissiveIntensity = THREE.MathUtils.lerp(0.9, 0.28, b);
-        bonsaiCrystalMat.emissiveIntensity = THREE.MathUtils.lerp(0.7, 0.22, b);
+        ringMat.emissiveIntensity = THREE.MathUtils.lerp(0.24, 0.14, b);
+        bonsaiCrystalMat.emissiveIntensity = THREE.MathUtils.lerp(0.26, 0.14, b);
         scanRingMat.color.lerpColors(scanRingDark, scanRingLight, b);
 
-        // Act 06 Twilight Coffee (glossy porcelain-emerald ceramic in Light Theme — zero dark smudges!)
+        // Act 06 Twilight Coffee (satin celadon stoneware in Dark & Light)
         cupMat.color.lerpColors(cupDarkCol, cupLightCol, b);
-        cupMat.metalness = THREE.MathUtils.lerp(0.32, 0.08, b);
-        cupMat.roughness = THREE.MathUtils.lerp(0.28, 0.22, b);
+        cupMat.metalness = THREE.MathUtils.lerp(0.16, 0.08, b);
+        cupMat.roughness = THREE.MathUtils.lerp(0.34, 0.28, b);
         saucerMat.color.lerpColors(saucerDarkCol, saucerLightCol, b);
-        saucerMat.metalness = THREE.MathUtils.lerp(0.38, 0.10, b);
+        saucerMat.metalness = THREE.MathUtils.lerp(0.18, 0.10, b);
         saucerRimMat.color.lerpColors(rimAmberDark, rimAmberLight, b);
         saucerRimMat.emissive.lerpColors(rimAmberDark, rimAmberLight, b);
-        saucerRimMat.emissiveIntensity = THREE.MathUtils.lerp(0.95, 0.32, b);
+        saucerRimMat.emissiveIntensity = THREE.MathUtils.lerp(0.32, 0.16, b);
         twilightHaloMat.color.lerpColors(rimAmberDark, rimAmberLight, b);
-        twilightHaloMat.opacity = THREE.MathUtils.lerp(0.32, 0.42, b);
-        twilightWarmLight.intensity = THREE.MathUtils.lerp(2.8, 1.35, b);
+        twilightHaloMat.opacity = THREE.MathUtils.lerp(0.22, 0.30, b);
+        twilightWarmLight.intensity = THREE.MathUtils.lerp(3.8, 2.2, b);
     }
     syncThemeMaterials(themeBlend);
     lastAppliedThemeBlend = themeBlend;
@@ -1754,7 +1842,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         updateCameraProjection();
         applyQualitySettings(currentQuality);
         const mobileNow = window.innerWidth <= 900;
-        act6Group.position.set(mobileNow ? 0.0 : -6.2, mobileNow ? 4.2 : 2.5, -188);
+        act6Group.position.set(mobileNow ? 0.0 : -11.2, mobileNow ? 4.2 : 5.2, -188);
+        act6Group.scale.setScalar(mobileNow ? 0.92 : 0.78);
     }
 
     function handleContextLost(e) {
@@ -1766,8 +1855,16 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
         if (isDisposed) return;
         isContextLost = false;
         disposeComposer();
+        if (studioEnvRT) {
+            try { studioEnvRT.dispose(); } catch (_) {}
+        }
+        studioEnvRT = createStudioEnvironment(renderer);
+        scene.environment = studioEnvRT.texture;
         if (softParticleTex) {
             softParticleTex.needsUpdate = true;
+        }
+        if (softPetalTex) {
+            softPetalTex.needsUpdate = true;
         }
         monolithTextures.forEach((tex) => {
             if (tex && tex.image) tex.needsUpdate = true;
@@ -1787,6 +1884,9 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
     const camOffset = new THREE.Vector3();
     const tmpWorldTarget = new THREE.Vector3();
     const tmpLift = new THREE.Vector3();
+    const act4FocusLook = new THREE.Vector3();
+    let act4FocusCamX = 0;
+    let act4FocusInit = false;
 
     let elapsed = 0;
     let tickCount = 0;
@@ -1828,15 +1928,26 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
             const t = THREE.MathUtils.clamp(smoothScrollProgress, 0, 1);
             sampleRailAt(t, railPos, railLook);
 
-            // Smooth monolith focus aim + subtle horizontal pan in Act 04
+            // Damped monolith focus aim + subtle horizontal pan in Act 04 (zero 1-frame snap!)
             if (t >= 0.46 && t <= 0.66 && monoliths[focusedMonolithIdx]) {
                 const act4Weight =
                     THREE.MathUtils.smoothstep(t, 0.46, 0.49) *
                     (1 - THREE.MathUtils.smoothstep(t, 0.63, 0.66));
                 const targetM = monoliths[focusedMonolithIdx];
                 targetM.getWorldPosition(tmpWorldTarget);
-                railLook.lerp(tmpWorldTarget, act4Weight * 0.44);
-                railPos.x = THREE.MathUtils.lerp(railPos.x, tmpWorldTarget.x * 0.32, act4Weight * 0.35);
+                if (!act4FocusInit) {
+                    act4FocusLook.copy(tmpWorldTarget);
+                    act4FocusCamX = tmpWorldTarget.x * 0.28;
+                    act4FocusInit = true;
+                } else {
+                    const damp = reducedMotion ? 1 : (1 - Math.exp(-5.5 * dt));
+                    act4FocusLook.lerp(tmpWorldTarget, damp);
+                    act4FocusCamX = THREE.MathUtils.lerp(act4FocusCamX, tmpWorldTarget.x * 0.28, damp);
+                }
+                railLook.lerp(act4FocusLook, act4Weight * 0.42);
+                railPos.x = THREE.MathUtils.lerp(railPos.x, act4FocusCamX, act4Weight * 0.34);
+            } else {
+                act4FocusInit = false;
             }
 
             // Portrait mobile Act 05 framing adjustment: pull back + shift tree lower into open mobile viewport window
@@ -1948,8 +2059,8 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
                 tmpLift.copy(u.forwardDir).multiplyScalar(h * 1.35);
                 m.position.copy(u.basePos).add(tmpLift);
                 m.position.y = (reducedMotion ? 0 : Math.sin(elapsed * 1.2 + idx * 1.4) * 0.16) + h * 0.32;
-                u.railMat.emissiveIntensity = (0.55 + h * 1.2) * lightEmScale;
-                u.screenMat.emissiveIntensity = THREE.MathUtils.lerp(0.24 + h * 0.30, 0.08 + h * 0.14, themeBlend);
+                u.railMat.emissiveIntensity = (0.18 + h * 0.16) * lightEmScale;
+                u.screenMat.emissiveIntensity = THREE.MathUtils.lerp(0.16 + h * 0.18, 0.06 + h * 0.10, themeBlend);
             });
         }
 
@@ -2110,7 +2221,12 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
             }
         });
 
+        if (studioEnvRT) {
+            try { studioEnvRT.dispose(); } catch (_) {}
+            studioEnvRT = null;
+        }
         disposeTexture(softParticleTex);
+        disposeTexture(softPetalTex);
         monolithTextures.forEach(disposeTexture);
         scene.clear();
 
@@ -2120,8 +2236,11 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
     return {
         tick,
-        setScrollProgress(p) {
+        setScrollProgress(p, opts = {}) {
             targetScrollProgress = THREE.MathUtils.clamp(Number(p) || 0, 0, 1);
+            if (opts?.immediate) {
+                smoothScrollProgress = targetScrollProgress;
+            }
         },
         setTheme,
         setQuality(tier) {

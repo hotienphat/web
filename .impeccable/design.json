@@ -1,0 +1,159 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T20:10:00+07:00",
+  "title": "Design System: Lake Fot — Botanical Spatial Sanctuary",
+  "extensions": {
+    "colorMeta": {
+      "botanical-sage": {
+        "role": "primary",
+        "displayName": "Botanical Sage",
+        "canonical": "oklch(69% 0.095 154)",
+        "tonalRamp": ["#1f4130", "#2f7a58", "#63b088", "#8bc4a7", "#cfe6d9"]
+      },
+      "celadon-mist": {
+        "role": "secondary",
+        "displayName": "Celadon Mist",
+        "canonical": "oklch(78% 0.068 154)",
+        "tonalRamp": ["#2d5542", "#4a9372", "#8bc4a7", "#b8dac8", "#e7f2ec"]
+      },
+      "highland-amber": {
+        "role": "tertiary",
+        "displayName": "Highland Amber",
+        "canonical": "oklch(73% 0.088 72)",
+        "tonalRamp": ["#664521", "#a4723d", "#cfa16e", "#e3c39f", "#f6ebdd"]
+      },
+      "forest-obsidian": {
+        "role": "neutral",
+        "displayName": "Forest Obsidian",
+        "canonical": "oklch(16% 0.012 152)",
+        "tonalRamp": ["#0b100d", "#121a15", "#1b2720", "#293930", "#3a4d42"]
+      },
+      "mist-canvas": {
+        "role": "neutral",
+        "displayName": "Mist Celadon",
+        "canonical": "oklch(97% 0.006 150)",
+        "tonalRamp": ["#dce6e0", "#e7eeea", "#f3f6f4", "#f9fbfa", "#ffffff"]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display Headline",
+        "purpose": "Act section headings and Hero title in solid primary ink."
+      },
+      "headline": {
+        "displayName": "Feature Title",
+        "purpose": "Monolith spotlight titles and dialog headers."
+      },
+      "title": {
+        "displayName": "Card Title",
+        "purpose": "Bento grid categories and Donate/Contact cards."
+      },
+      "body": {
+        "displayName": "Narrative Copy",
+        "purpose": "Vietnamese descriptions, highlights, and AI Concierge responses."
+      },
+      "label": {
+        "displayName": "Spatial Telemetry & Badges",
+        "purpose": "Act numerals, Z-depth telemetry readouts, and technical tags (>= 11px)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "floating-chrome",
+        "value": "0 14px 34px rgba(0, 0, 0, 0.38)",
+        "purpose": "Floating top header pill, Dynamic Island lyrics pill, and telemetry HUD."
+      },
+      {
+        "name": "surface-elevated",
+        "value": "0 22px 52px rgba(0, 0, 0, 0.40)",
+        "purpose": "Monolith spotlight card, CV modal, Command Palette, and music drawer."
+      },
+      {
+        "name": "interactive-lift",
+        "value": "0 10px 24px rgba(0, 0, 0, 0.28)",
+        "purpose": "Hover feedback for CTAs, Bonsai toolbar actions, and Donate buttons."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out-expo",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Universal fluid exponential deceleration for drawers, buttons, modals, and reveals."
+      },
+      {
+        "name": "spatial-damping",
+        "value": "1 - Math.exp(-5.5 * dt)",
+        "purpose": "Frame-rate-independent WebGL camera parallax and Act 04 Monolith focus glides."
+      }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "390px" },
+      { "name": "tablet", "value": "900px" },
+      { "name": "compact-laptop-height", "value": "961px / max-height 820px" },
+      { "name": "narrow-desktop", "value": "1120px" },
+      { "name": "desktop-standard", "value": "1360px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Pill Action",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary sage action button used for Hire Me, QR toggle, and live app launch.",
+      "html": "<button class=\"lf-btn-primary\">Mở Ứng Dụng Live</button>",
+      "css": ".lf-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 1.05rem; border-radius: 9999px; border: 1px solid #63b088; background: #63b088; color: #0b100d; font-family: 'Bricolage Grotesque', 'Be Vietnam Pro', sans-serif; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease; } .lf-btn-primary:hover { background: #8bc4a7; transform: translateY(-2px); box-shadow: 0 10px 22px rgba(0, 0, 0, 0.26); }"
+    },
+    {
+      "name": "Botanical Glass Surface Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Frosted obsidian surface panel with hairline mineral border and neutral shadow.",
+      "html": "<article class=\"lf-glass-card\"><span class=\"lf-act-num\">04</span><h3 class=\"lf-card-title\">Hành Lang Dự Án 3D</h3><p class=\"lf-card-body\">Không gian trưng bày mượt mà kết hợp WebGL và ScrollTrigger.</p></article>",
+      "css": ".lf-glass-card { padding: 1.35rem; border-radius: 22px; background: rgba(18, 26, 21, 0.78); border: 1px solid rgba(157, 176, 164, 0.14); color: #eef2ef; box-shadow: 0 22px 52px rgba(0, 0, 0, 0.4); font-family: 'Be Vietnam Pro', sans-serif; } .lf-act-num { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 9999px; background: rgba(99, 176, 136, 0.14); color: #8bc4a7; border: 1px solid rgba(157, 176, 164, 0.14); } .lf-card-title { margin: 0.65rem 0 0.35rem; font-family: 'Bricolage Grotesque', sans-serif; font-size: 1.25rem; font-weight: 700; } .lf-card-body { margin: 0; font-size: 0.9rem; line-height: 1.58; color: #9db0a4; }"
+    },
+    {
+      "name": "Tonal Secondary Copy Pill",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Unified calm copy button shared across MoMo, VietinBank, and Email rows.",
+      "html": "<button class=\"lf-btn-tonal\">Sao chép</button>",
+      "css": ".lf-btn-tonal { display: inline-flex; align-items: center; gap: 0.38rem; min-height: 36px; padding: 0.42rem 0.92rem; border-radius: 9999px; border: 1px solid rgba(139, 196, 167, 0.36); background: rgba(99, 176, 136, 0.14); color: #eef2ef; font-family: 'Bricolage Grotesque', sans-serif; font-size: 0.78rem; font-weight: 600; cursor: pointer; transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.22s ease, color 0.22s ease; } .lf-btn-tonal:hover { background: #63b088; color: #0b100d; transform: translateY(-1px); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Mộc & Ánh Sáng Cao Nguyên",
+    "overview": "A serene, cohesive 6-Act WebGL 3D scroll experience for Hồ Tiến Phát (Lake Fot) pairing muted Forest Obsidian and Mist Celadon neutrals with botanical sage interactive accents, warm highland amber craftsmanship, and fluid exponential motion across desktop, mobile, and optional Cloudflare Workers AI.",
+    "keyCharacteristics": [
+      "Unified 45° camera lens, procedural PMREM studio reflections, ACES Filmic exposure, and physical decay=2 local lights across all 6 Acts",
+      "Restrained mineral palette (<= 10% sage accent coverage) with zero neon box-shadow halos, zero bounce easings, and zero gradient heading fills",
+      "Jitter-free Act 04 Monolith storytelling via stabilized card height, 0.06 slice hysteresis, damped camera aim, and zero hover scroll hijacking"
+    ],
+    "rules": [
+      {
+        "name": "The Restrained Accent Rule",
+        "body": "Keep saturated botanical sage at <= 10% of any viewport and reserve highland amber for the LF monogram and Twilight Act 06 coffee warmth.",
+        "section": "colors"
+      },
+      {
+        "name": "The Readability Floor Rule",
+        "body": "Enforce >= 11px functional labels and solid high-contrast headings (no gradient-text fills).",
+        "section": "typography"
+      },
+      {
+        "name": "The Zero Neon Halo Rule",
+        "body": "Use neutral dark elevation shadows and hairline mineral borders instead of chromatic zero-offset glow shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use cubic-bezier(0.22, 1, 0.36, 1) transitions and exponential 3D camera damping.",
+      "Do synchronize Dark <-> Light theme transitions between View Transitions CSS and Three.js environmentIntensity/fog/materials.",
+      "Do stabilize Act 04 Spotlight container height on project switch so ResizeObserver never triggers mid-pin shifts."
+    ],
+    "donts": [
+      "Don't attach passive mouseenter handlers to scrolled project selector cards.",
+      "Don't introduce purple/indigo hexes or zero-offset colored neon shadows.",
+      "Don't use auto-scrolling decorative marquees, bounce easings, or hard rectangular weather confetti."
+    ]
+  }
+}

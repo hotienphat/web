@@ -17,17 +17,21 @@ Trả lời ngắn gọn, thân thiện, chuẩn xác bằng tiếng Việt (ho�
 const MAX_BODY_BYTES = 8192;
 const textEncoder = new TextEncoder();
 
+function normalizeOrigin(value) {
+    return String(value || "").trim().replace(/\/+$/, "");
+}
+
 function parseAllowedOrigins(allowedRaw) {
     return String(allowedRaw || "")
         .split(",")
-        .map((s) => s.trim())
+        .map((s) => normalizeOrigin(s))
         .filter(Boolean);
 }
 
 function isOriginAllowed(origin, allowed) {
     if (!origin) return true;
     if (allowed.includes("*")) return true;
-    return allowed.includes(origin);
+    return allowed.includes(normalizeOrigin(origin));
 }
 
 function buildCorsHeaders(origin, allowed) {
@@ -71,8 +75,8 @@ export default {
         }
 
         const url = new URL(request.url);
-        if (url.pathname === "/health") {
-            return jsonResponse({ ok: true, service: "lakefot-ai-concierge" }, 200, corsHeaders);
+        if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
+            return jsonResponse({ ok: true, service: "lakefot-ai-concierge", model: "gemini-4-hydrogen" }, 200, corsHeaders);
         }
 
         if (request.method !== "POST") {
@@ -114,17 +118,53 @@ export default {
 
         const requestId = crypto.randomUUID();
         const startedAt = Date.now();
+        const timeoutMs = 10500;
+        let timeoutId = null;
 
         try {
             const ai = new GoogleGenAI({ apiKey: env.GEMINI_API_KEY });
-            const interaction = await ai.interactions.create({
-                model: "gemini-4-hydrogen",
-                system_instruction: SYSTEM_INSTRUCTION,
-                input: question,
-                store: false
-            });
+            const interaction = await Promise.race([
+                ai.interactions.create({
+                    model: "gemini-4-hydrogen",
+                    system_instruction: SYSTEM_INSTRUCTION,
+                    input: question,
+                    store: false
+                }),
+                new Promise((_, reject) => {
+                    timeoutId = setTimeout(() => {
+                        const err = new Error(`Upstream Gemini timeout after ${timeoutMs}ms`);
+                        err.name = "TimeoutError";
+                        reject(err);
+                    }, timeoutMs);
+                })
+            ]);
 
-            const answer = (interaction?.output_text || "").trim() ||
+            if (interaction?.status === "failed") {
+                const detail = Array.isArray(interaction?.errors) && interaction.errors[0]?.message
+                    ? interaction.errors[0].message
+                    : "Gemini interaction returned failed status";
+                return jsonResponse(
+                    {
+                        error: "AI upstream returned failed interaction",
+                        detail,
+                        requestId
+                    },
+                    502,
+                    corsHeaders
+                );
+            }
+
+            let extracted = (interaction?.output_text || "").trim();
+            if (!extracted && Array.isArray(interaction?.outputs)) {
+                extracted = interaction.outputs
+                    .filter((part) => part && typeof part.text === "string")
+                    .map((part) => part.text.trim())
+                    .filter(Boolean)
+                    .join("\n")
+                    .trim();
+            }
+
+            const answer = extracted ||
                 "Mình chưa nhận được phản hồi từ Gemini. Bạn thử hỏi lại cụ thể hơn nhé!";
 
             console.log(JSON.stringify({
@@ -136,13 +176,21 @@ export default {
 
             return jsonResponse({ answer, model: "gemini-4-hydrogen", requestId }, 200, corsHeaders);
         } catch (err) {
+            const durationMs = Date.now() - startedAt;
+            const isTimeout = err instanceof Error && err.name === "TimeoutError";
             console.error(JSON.stringify({
-                event: "concierge_error",
+                event: isTimeout ? "concierge_timeout" : "concierge_error",
                 requestId,
-                durationMs: Date.now() - startedAt,
+                durationMs,
                 message: err instanceof Error ? err.message : String(err)
             }));
-            return jsonResponse({ error: "AI Concierge tạm thời bận. Vui lòng thử lại sau." }, 502, corsHeaders);
+            return jsonResponse(
+                { error: isTimeout ? "AI Concierge phản hồi chậm. Vui lòng thử lại sau." : "AI Concierge tạm thời bận. Vui lòng thử lại sau.", requestId },
+                isTimeout ? 504 : 502,
+                corsHeaders
+            );
+        } finally {
+            if (timeoutId) clearTimeout(timeoutId);
         }
     }
 };

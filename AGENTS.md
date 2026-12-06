@@ -10,25 +10,30 @@
 - **Optional Serverless AI Concierge (`worker/`)**:
   - Cloudflare Worker using `@google/genai` (`client.interactions.create` with `gemini-4-hydrogen`), current `compatibility_date`, `observability.enabled: true` & `observability.traces.enabled: true`, secret `GEMINI_API_KEY` (never exposed client-side), plus an instant local knowledge fallback in `js/command-palette.js`.
 
-## 2. Visual & Theme Tokens (Dark Moss Green ↔ Light Emerald)
-- **Dark Moss Green (Default)**:
-  - Canvas / Background: `#070c08` (`--bg-primary`), `#0c150e` (`--bg-secondary`)
-  - Surfaces: `rgba(14, 25, 17, 0.72)` with crisp emerald-tinted glass borders `rgba(74, 122, 85, 0.24)`
-  - Accents: Moss Green `#22c55e`, Emerald `#34d399`, Mint `#4ade80`, Olive `#84cc16`, Warm Amber `#f59e0b` (Twilight Act 06 only)
-- **Light Theme (`html.light-theme` / `body.light-theme`)**:
-  - Canvas / Background: `#f4faf6` / `#f8fafc`
-  - Accents: Deep Emerald `#059669`, Sky Cyan `#0284c7`, Slate `#0f172a`
+## 2. Visual & Theme Tokens — *Mộc & Ánh Sáng Cao Nguyên* (`BRAND.md`)
+- **North Star**: Soft mist, sculpted highland stone, warm twilight ceramic, and fluid exponential motion (`cubic-bezier(0.22, 1, 0.36, 1)`) — no blinding neon glows, no bounce easings, no `gradient-text` headlines, and no decorative pulsing dots.
+- **Dark Theme — *Forest Obsidian* (Default)**:
+  - Canvas / Background: `#0b100d` (`--bg-primary`), `#121a15` (`--bg-secondary`)
+  - Surfaces: `rgba(18, 26, 21, 0.76)` with hairline borders `rgba(157, 176, 164, 0.14)` and directional elevation shadows
+  - Accents: Botanical Sage `#63b088`, Celadon Mist `#8bc4a7`, Warm Highland Amber `#cfa16e` (monogram `LF` & Act 06 Twilight warmth)
+- **Light Theme — *Mist Celadon* (`html.light-theme` / `body.light-theme`)**:
+  - Canvas / Background: `#f3f6f4` (`--bg-primary`), `#e7eeea` (`--bg-secondary`)
+  - Accents: Deep Forest Jade `#2f7a58`, Soft Sage `#4a9372`, Warm Bronze-Amber `#a4723d`
 - **Strict Rule — Zero Legacy Purple/Indigo Drift**:
-  - Do NOT introduce `#a855f7`, `#8b5cf6`, `#6366f1`, `#7c3aed`, or `rgba(168, 85, 247, ...)` into CSS, inline HTML, JS particle/hand-skeleton overlays, or Three.js lights/materials (seasonal cherry blossom pink `#ff70a6` and MoMo brand `#d82d8b` are the only approved brand/seasonal exceptions).
+  - Do NOT introduce `#a855f7`, `#8b5cf6`, `#6366f1`, `#7c3aed`, or `rgba(168, 85, 247, ...)` into CSS, inline HTML, JS particle/hand-skeleton overlays, or Three.js lights/materials.
 - **WebGL Theme Sync**:
-  - Toggling Dark ↔ Light via View Transitions API MUST also emit `fot:themechange` and smoothly lerp the Three.js scene background, exponential fog, lights, terrain uniforms, and monolith glass tint.
+  - Toggling Dark ↔ Light via View Transitions API MUST also emit `fot:themechange` and smoothly lerp the Three.js scene background, exponential fog, `scene.environmentIntensity`, lights, terrain uniforms, and monolith glass tint.
 
-## 3. 3D Performance & Lifecycle Rules
+## 3. 3D Performance, Spatial Standards & Lifecycle Rules
 - **Single Fullscreen WebGL Canvas (`#webgl-stage`)**: Never spawn multiple competing WebGL contexts.
+- **Unified Technical Specification Across All 6 Acts (`BRAND.md`)**:
+  - `1 Three.js unit = 1 meter`, `PerspectiveCamera(45, aspect, 0.5, 220)` (portrait widens gently within `45°..58°`), `ACESFilmicToneMapping` (`exposure: 0.98` Dark / `1.02` Light).
+  - Procedural studio softbox `PMREMGenerator` environment (`scene.environment`) + 3-point light rig + physical `decay: 2` on all local `PointLight`s.
+  - Restrained `UnrealBloomPass` (`threshold: 0.90` Dark / `0.96` Light, `strength: 0.16–0.22`, `radius: 0.45`) and smoothed PBR material tiers (emissive intensity `<= 0.35`).
 - **Draw-Call Hygiene**:
   - Merge static procedural bonsai branches via `mergeGeometries` into a single mesh (1 draw call).
-  - Use `InstancedMesh` + GPU vertex wind shaders (`onBeforeCompile`) for foliage and weather particles — never run per-leaf CPU matrix rebuilds every frame.
-- **Refresh-Rate Independence**: Multiply all motion, particle velocity, and rotation updates by clamped `delta` (`Math.min(dt, 0.05)`) so 60Hz, 120Hz, and 144Hz monitors animate identically.
+  - Use `InstancedMesh` + GPU vertex wind shaders (`onBeforeCompile`) for foliage and softly textured weather particles — never run per-leaf CPU matrix rebuilds every frame.
+- **Refresh-Rate Independence**: Multiply all motion, damped camera focus (`1 - Math.exp(-k * dt)`), particle velocity, and rotation updates by clamped `delta` (`Math.min(dt, 0.05)`) so 60Hz, 120Hz, and 144Hz monitors animate identically.
 - **Tab Visibility & Context Recovery**:
   - Pause the 3D render loop on `document.hidden` (`visibilitychange`) and handle `webglcontextlost` / `webglcontextrestored` cleanly.
 - **Quality Tiers & Accessibility**:
