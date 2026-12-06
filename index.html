@@ -4,43 +4,62 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="fot-ai-endpoint" content="">
     <script>
-        (function() {
+        (function () {
             try {
-                if (localStorage.getItem('fot_theme') === 'light') {
-                    document.documentElement.classList.add('light-theme');
+                if (localStorage.getItem("fot_theme") === "light") {
+                    document.documentElement.classList.add("light-theme");
                 }
             } catch (e) {}
         })();
     </script>
     <meta name="description"
-        content="Trang cá nhân của Hồ Tiến Phát (Lake Fot) - Lập trình, Nghe nhạc, Chơi game. Khám phá không gian số của mình!">
-    <meta property="og:title" content="Hồ Tiến Phát (Lake Fot) — Portfolio">
-    <meta property="og:description" content="Trang cá nhân của Hồ Tiến Phát (Lake Fot) - Lập trình, Nghe nhạc, Chơi game. Khám phá không gian số của mình!">
+        content="Portfolio 3D cuộn tương tác của Hồ Tiến Phát (Lake Fot) — Sinh viên CNTT HUTECH, xây dựng công cụ web thực tế, Three.js WebGL 6 Hồi, Web Audio FFT và Camera AI MediaPipe Hands.">
+    <meta property="og:title" content="Hồ Tiến Phát (Lake Fot) — 3D Interactive Portfolio">
+    <meta property="og:description"
+        content="Không gian 3D cuộn liên tục 6 Hồi của Hồ Tiến Phát (Lake Fot) — Three.js, GSAP ScrollTrigger, Lenis, Web Audio FFT & Camera AI.">
     <meta property="og:image" content="https://fotfolio.vercel.app/assets/avt.png">
     <meta property="og:type" content="website">
     <link rel="icon" type="image/png" href="./assets/avt.png">
-    <title>Hồ Tiến Phát (Lake Fot) — Portfolio</title>
+    <title>Hồ Tiến Phát (Lake Fot) — 3D Interactive Portfolio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.172.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.172.0/examples/jsm/",
+            "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/index.js",
+            "gsap/ScrollTrigger": "https://cdn.jsdelivr.net/npm/gsap@3.12.7/ScrollTrigger.js",
+            "lenis": "https://cdn.jsdelivr.net/npm/lenis@1.1.18/dist/lenis.mjs"
+        }
+    }
+    </script>
 </head>
 
 <body>
     <script>
-        (function() {
+        (function () {
             try {
-                if (localStorage.getItem('fot_theme') === 'light' || document.documentElement.classList.contains('light-theme')) {
-                    document.body.classList.add('light-theme');
+                if (localStorage.getItem("fot_theme") === "light" || document.documentElement.classList.contains("light-theme")) {
+                    document.body.classList.add("light-theme");
                 }
             } catch (e) {}
         })();
     </script>
 
-    <div id="intro-overlay" class="intro-overlay">
+    <!-- Single Unified Fullscreen WebGL 3D Stage -->
+    <canvas id="webgl-stage" class="webgl-stage" aria-hidden="true"></canvas>
+    <div class="noise-overlay" aria-hidden="true"></div>
+
+    <!-- Intro Splash Overlay -->
+    <div id="intro-overlay" class="intro-overlay" role="button" tabindex="0" aria-label="Bỏ qua màn hình khởi động">
         <div class="intro-flash"></div>
         <div class="intro-avatar-popup">
             <div class="intro-avatar-ring">
@@ -48,52 +67,48 @@
             </div>
             <div class="intro-title-wrap">
                 <span class="intro-name">LAKE FOT</span>
-                <span class="intro-sub">INITIALIZING EXPERIENCE...</span>
+                <span class="intro-sub">INITIALIZING 3D WORLD...</span>
             </div>
         </div>
         <div class="intro-shockwave"></div>
     </div>
 
-    <canvas id="particles-canvas" aria-hidden="true"></canvas>
-    <canvas id="cursor-trail-canvas" aria-hidden="true"></canvas>
-    <div class="noise-overlay" aria-hidden="true"></div>
-
+    <!-- Top Floating Navigation Dock + Dynamic Island Lyrics Pill -->
     <div id="topNavDock" class="top-nav-dock">
         <header id="main-header" class="floating-header">
             <div class="header-inner">
-
                 <a href="#hero-section" class="header-brand" aria-label="Lake Fot Home">
                     <span class="brand-badge">LF</span>
                     <span class="brand-name">LAKE FOT</span>
                 </a>
 
-                <nav class="header-nav" aria-label="Điều hướng">
+                <nav class="header-nav" aria-label="Điều hướng chính">
                     <a href="#hero-section" class="nav-link active">HOME</a>
                     <a href="#about-section" class="nav-link">ABOUT</a>
                     <a href="#shortcuts-section" class="nav-link">CONNECT</a>
                     <a href="#projects-section" class="nav-link">WORK</a>
-                    <a href="#tree-3d-section" class="nav-link">3D TREE</a>
+                    <a href="#tree-3d-section" class="nav-link">3D BONSAI</a>
                     <a href="#donate-section" class="nav-link">DONATE</a>
                 </nav>
 
                 <div class="header-actions">
-
-                    <div class="search-container">
-                        <i class="fas fa-search search-lead-icon" aria-hidden="true"></i>
-                        <input type="text" id="searchInput" aria-label="Tìm kiếm" placeholder="Tìm nhanh..."
-                            class="search-input" autocomplete="off">
-                        <button id="searchButton" class="search-submit-btn" title="Tìm kiếm" aria-label="Tìm kiếm">
-                            <i class="fas fa-arrow-right"></i>
-                        </button>
-                        <div id="suggestionsDropdown" class="suggestions-dropdown hidden"></div>
-                    </div>
-
-                    <button id="themeToggleBtn" class="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối" aria-label="Đổi giao diện">
-                        <i class="fas fa-sun theme-icon-sun"></i>
-                        <i class="fas fa-moon theme-icon-moon"></i>
+                    <button type="button" id="spotlightTriggerBtn" class="spotlight-trigger-btn" title="Mở Spotlight Command Palette (Ctrl+K)" aria-label="Tìm kiếm và mở bảng lệnh Ctrl+K">
+                        <i class="fas fa-search" aria-hidden="true"></i>
+                        <span class="spotlight-placeholder">Tìm nhanh / Lệnh...</span>
+                        <kbd class="spotlight-kbd">Ctrl K</kbd>
                     </button>
 
-                    <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" download="CV_Ho_Tien_Phat_Portfolio.pdf" class="hire-me-btn" title="Tải CV Hồ Tiến Phát (PDF)" aria-label="Tải CV">
+                    <button type="button" id="headerAiTriggerBtn" class="header-ai-btn" title="Hỏi AI về Lake Fot" aria-label="Hỏi AI về Lake Fot">
+                        <i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        <span class="header-ai-label">AI</span>
+                    </button>
+
+                    <button type="button" id="themeToggleBtn" class="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối (Đồng bộ 3D)" aria-label="Đổi giao diện Sáng Tối">
+                        <i class="fas fa-sun theme-icon-sun" aria-hidden="true"></i>
+                        <i class="fas fa-moon theme-icon-moon" aria-hidden="true"></i>
+                    </button>
+
+                    <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" download="CV_Ho_Tien_Phat_Portfolio.pdf" class="hire-me-btn" title="Tải CV Hồ Tiến Phát (PDF)" aria-label="Tải CV PDF">
                         <span>Hire Me</span>
                     </a>
                 </div>
@@ -107,29 +122,59 @@
                 </div>
                 <div class="lyrics-pill-content">
                     <div class="lyrics-pill-badge">
-                        <i class="fas fa-music"></i>
+                        <i class="fas fa-music" aria-hidden="true"></i>
                         <span id="navLyricsTrackName">LAVIEM.</span>
                     </div>
-                    <div class="lyrics-pill-lines">
+                    <div class="lyrics-pill-lines" aria-live="polite">
                         <p id="navCurrentLyric" class="nav-lyric-current">Đang phát lời bài hát...</p>
                         <p id="navNextLyric" class="nav-lyric-next"></p>
                     </div>
                 </div>
-                <button id="navLyricsCloseBtn" class="lyrics-pill-close-btn" title="Ẩn lời bài hát" aria-label="Ẩn lời bài hát">
-                    <i class="fas fa-times"></i>
+                <button type="button" id="navLyricsCloseBtn" class="lyrics-pill-close-btn" title="Ẩn lời bài hát" aria-label="Ẩn lời bài hát">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
         </div>
     </div>
 
-    <div id="page-content" class="snap-container">
+    <!-- Right-Edge 3D Journey Telemetry HUD -->
+    <aside id="telemetryHud" class="telemetry-hud" aria-label="Bảng theo dõi hành trình 3D">
+        <div class="telemetry-head">
+            <span class="telemetry-act-code" id="telemetryActCode">01</span>
+            <span class="telemetry-act-name" id="telemetryActName">Hero Portal</span>
+        </div>
+        <div class="telemetry-rail-wrap">
+            <div class="telemetry-track">
+                <div id="telemetryProgressFill" class="telemetry-progress-fill"></div>
+            </div>
+            <div id="telemetryDots" class="telemetry-dots"></div>
+        </div>
+        <div class="telemetry-footer">
+            <span id="telemetryZDepth" class="telemetry-z-readout">Z +20.0m</span>
+            <button type="button" id="qualityCycleBtn" class="telemetry-quality-btn" title="Chuyển chất lượng đồ họa 3D (Ultra / Balanced / Eco)" aria-label="Đổi chất lượng đồ họa 3D">
+                <i class="fas fa-sliders-h" aria-hidden="true"></i>
+                <span id="qualityCycleLabel">BALANCED</span>
+            </button>
+        </div>
+    </aside>
 
-        <section id="hero-section" class="snap-section hero-page">
+    <!-- Floating Exit Banner when Bonsai Interactive Mode is active -->
+    <button type="button" id="exitInteractive3dBtn" class="exit-interactive-3d-btn" style="display: none;" aria-label="Thoát chế độ tương tác 3D tự do">
+        <i class="fas fa-times-circle" aria-hidden="true"></i>
+        <span>Thoát Tương Tác 3D (Esc) — Tiếp tục cuộn trang</span>
+    </button>
 
+    <!-- Main 6-Act Scroll Narrative Container -->
+    <main id="page-content" class="experience-main">
+
+        <!-- =============================================================== -->
+        <!-- ACT 01: HERO PORTAL (0% -> 16%)                                 -->
+        <!-- =============================================================== -->
+        <section id="hero-section" class="act-section hero-page" data-act="01">
             <div class="hero-marquee-wrapper" aria-hidden="true">
                 <div class="hero-marquee-track">
-                    <span>LAKE FOT • HO TIEN PHAT • LAKE FOT • HO TIEN PHAT • </span>
-                    <span>LAKE FOT • HO TIEN PHAT • LAKE FOT • HO TIEN PHAT • </span>
+                    <span>LAKE FOT • HO TIEN PHAT • 3D WEBGL PORTFOLIO • </span>
+                    <span>LAKE FOT • HO TIEN PHAT • 3D WEBGL PORTFOLIO • </span>
                 </div>
             </div>
 
@@ -140,57 +185,50 @@
 
             <div class="hero-bottom-left">
                 <div class="vertical-accent-text" aria-hidden="true">
-                    <span>HOPHAT</span>
+                    <span>ACT 01 // PORTAL</span>
                     <div class="vertical-accent-line"></div>
                 </div>
                 <div class="hero-meta-box">
                     <div class="hero-status-pill">
                         <span class="status-pulse-dot"></span>
-                        <span>Available for hire</span>
+                        <span>Available for hire • HUTECH IT</span>
                     </div>
                     <h1 class="hero-title" id="hero-title" aria-label="Hồ Tiến Phát">Hồ Tiến Phát</h1>
                     <p class="hero-tagline" id="hero-tagline"><span class="typewriter-cursor"></span></p>
                     <div class="hero-social-links">
-                        <a href="https://www.facebook.com/KaedeharaKazuha0805" target="_blank" rel="noopener noreferrer"
-                            class="social-icon" title="Facebook" aria-label="Facebook">
+                        <a href="https://www.facebook.com/KaedeharaKazuha0805" target="_blank" rel="noopener noreferrer" class="social-icon" title="Facebook" aria-label="Facebook">
                             <i class="fab fa-facebook-f" aria-hidden="true"></i>
                         </a>
-                        <a href="https://www.instagram.com/hotien_boyneh/"
-                            target="_blank" rel="noopener noreferrer" class="social-icon" title="Instagram"
-                            aria-label="Instagram">
+                        <a href="https://www.instagram.com/hotien_boyneh/" target="_blank" rel="noopener noreferrer" class="social-icon" title="Instagram" aria-label="Instagram">
                             <i class="fab fa-instagram" aria-hidden="true"></i>
                         </a>
-                        <a href="https://www.threads.net/@hotien_boyneh" target="_blank" rel="noopener noreferrer"
-                            class="social-icon" title="Threads" aria-label="Threads">
+                        <a href="https://www.threads.net/@hotien_boyneh" target="_blank" rel="noopener noreferrer" class="social-icon" title="Threads" aria-label="Threads">
                             <i class="fab fa-threads" aria-hidden="true"></i>
                         </a>
-                        <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-icon"
-                            title="YouTube" aria-label="YouTube">
-                            <i class="fab fa-youtube" aria-hidden="true"></i>
+                        <a href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="social-icon" title="GitHub" aria-label="GitHub">
+                            <i class="fab fa-github" aria-hidden="true"></i>
                         </a>
-                        <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" target="_blank" rel="noopener noreferrer"
-                            class="hero-cv-btn" title="Xem CV Hồ Tiến Phát (PDF)" aria-label="Xem CV">
+                        <button type="button" data-open-cv-modal class="hero-cv-btn" title="Xem nhanh CV Hồ Tiến Phát (PDF)" aria-label="Xem CV PDF">
                             <i class="fas fa-file-pdf" aria-hidden="true"></i>
-                            <span>CV</span>
-                        </a>
+                            <span>Xem CV</span>
+                        </button>
                     </div>
                 </div>
             </div>
 
             <div class="hero-bottom-right">
-                <div class="scroll-vertical-indicator">
-                    <span class="scroll-vertical-label">SCROLL DOWN</span>
+                <button type="button" class="scroll-vertical-indicator" aria-label="Cuộn xuống để khám phá thế giới 3D">
+                    <span class="scroll-vertical-label">SCROLL TO FLY 3D</span>
                     <div class="scroll-vertical-track">
                         <div class="scroll-vertical-bar"></div>
                     </div>
-                </div>
+                </button>
             </div>
 
-            <div id="hero-lanyard-wrapper" class="hero-lanyard-wrapper" aria-label="Thẻ nhân viên Lake Fot">
-
+            <!-- Interactive Physics Lanyard ID Badge with Procedural Holographic Foil -->
+            <div id="hero-lanyard-wrapper" class="hero-lanyard-wrapper" aria-label="Thẻ sinh viên vật lý Lake Fot">
                 <div id="lanyard-anchor-pin" class="lanyard-anchor-pin" aria-hidden="true"></div>
                 <div id="lanyard-pendulum" class="lanyard-pendulum">
-
                     <div class="lanyard-strap" id="lanyardStrap">
                         <div class="lanyard-strap-stitch left"></div>
                         <div class="lanyard-strap-stitch right"></div>
@@ -208,19 +246,15 @@
                     </div>
 
                     <div id="lanyard-card" class="lanyard-card" title="Kéo tự do để đung đưa hoặc nhún thẻ">
-
                         <div class="card-slot-wrap">
                             <div class="card-slot-hole"></div>
                         </div>
-
                         <div class="card-frame-shell">
-
+                            <canvas id="lanyardHoloCanvas" class="card-holo-canvas" width="240" height="360" aria-hidden="true"></canvas>
                             <div class="card-holographic-foil" aria-hidden="true"></div>
-
                             <div class="card-specular-glare" aria-hidden="true"></div>
 
                             <div class="card-content-wrap">
-
                                 <div class="card-header-bar">
                                     <div class="badge-status-pill">
                                         <span class="badge-status-dot"></span>
@@ -230,7 +264,7 @@
                                 </div>
 
                                 <div class="card-photo-box">
-                                    <img src="./assets/hinhthe.jpg" alt="Hồ Tiến Phát - Portrait" class="card-portrait-img" id="cardAvatarImg" onerror="this.src='./assets/anhthe.jpg'">
+                                    <img src="./assets/hinhthe.jpg" alt="Hồ Tiến Phát - Portrait" class="card-portrait-img" id="cardAvatarImg" onerror="this.src='./assets/avt.jpg'">
                                     <div class="photo-corner photo-corner-tl"></div>
                                     <div class="photo-corner photo-corner-tr"></div>
                                     <div class="photo-corner photo-corner-bl"></div>
@@ -240,7 +274,7 @@
                                 <div class="card-nameplate">
                                     <h3 class="card-name-text">HỒ TIẾN PHÁT</h3>
                                     <div class="card-role-badge">
-                                        <span class="card-role-text">LAKE  FOT</span>
+                                        <span class="card-role-text">LAKE FOT</span>
                                     </div>
                                 </div>
 
@@ -260,18 +294,20 @@
             </div>
         </section>
 
-        <section id="about-section" class="snap-section content-section">
+        <!-- =============================================================== -->
+        <!-- ACT 02: LÂM ĐỒNG HIGHLAND PEAK & ABOUT (16% -> 32%)             -->
+        <!-- =============================================================== -->
+        <section id="about-section" class="act-section content-section" data-act="02">
             <div class="container about-container">
                 <div class="section-header reveal-element">
+                    <span class="act-eyebrow">ACT 02 // LÂM ĐỒNG CRYSTAL PEAK</span>
                     <h2 class="section-title gradient-text">Về Bản Thân</h2>
                     <div class="section-divider"></div>
                 </div>
 
                 <div class="about-grid">
-
                     <div class="about-visual-col reveal-left">
                         <div class="avatar-circle-wrapper" id="avatarCircleWrapper">
-
                             <div class="avatar-text-ring">
                                 <svg viewBox="0 0 380 380" class="rotating-text-svg">
                                     <defs>
@@ -279,16 +315,15 @@
                                     </defs>
                                     <text class="avatar-curved-text">
                                         <textPath href="#avatarCirclePath">
-                                            • LAKE FOT • HO TIEN PHAT • DEVELOPER • HUTECH •
+                                            • LAKE FOT • HO TIEN PHAT • HUTECH IT • LAM DONG •
                                         </textPath>
                                     </text>
                                 </svg>
                             </div>
                             <div class="avatar-circle-glow"></div>
-
                             <div class="avatar-circle-frame">
                                 <div class="avatar-circle-inner">
-                                    <img src="./assets/avt.png" alt="Hồ Tiến Phát - Original" class="avatar-circle-img">
+                                    <img src="./assets/avt.jpg" alt="Hồ Tiến Phát - Lake Fot" class="avatar-circle-img">
                                 </div>
                             </div>
                         </div>
@@ -296,41 +331,41 @@
 
                     <div class="about-info-col reveal-right">
                         <div class="about-text-block">
-                            <p class="about-lead">Xin chào! Mình là <strong>Hồ Tiến Phát (Lake Fot)</strong>.</p>
-                            <p>Với định hướng <strong>“xây dựng công cụ web từ nhu cầu thực tế”</strong>, mình bắt đầu phát triển các công cụ hỗ trợ nhà trường từ năm lớp 12 — tập trung đơn giản hóa thao tác nhập liệu, phục vụ hoạt động truyền thông và ứng dụng AI có kiểm chứng để tạo nên trải nghiệm web tương tác.</p>
+                            <p class="about-lead">Xin chào! Mình là <strong>Hồ Tiến Phát (Lake Fot)</strong> — sinh viên năm nhất ngành Công nghệ Thông tin tại HUTECH.</p>
+                            <p>Với triết lý <strong>“xây dựng công cụ web từ nhu cầu thực tế”</strong>, mình bắt đầu phát triển các ứng dụng phục vụ nhà trường từ năm lớp 12 — tối ưu thao tác nhập liệu tốc độ cao, vận hành Offline-first PWA, hỗ trợ truyền thông số và kết hợp WebGL 3D + AI cục bộ để tạo nên trải nghiệm tương tác khác biệt.</p>
                             <div class="panel-btn-group about-cv-actions">
-                                <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" target="_blank" rel="noopener noreferrer" class="panel-action-btn primary">
-                                    <i class="fas fa-file-pdf"></i> <span>Xem CV</span>
-                                </a>
+                                <button type="button" data-open-cv-modal class="panel-action-btn primary">
+                                    <i class="fas fa-eye" aria-hidden="true"></i> <span>Xem CV Trực Tiếp</span>
+                                </button>
                                 <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" download="CV_Ho_Tien_Phat_Portfolio.pdf" class="panel-action-btn secondary">
-                                    <i class="fas fa-download"></i> <span>Tải CV</span>
+                                    <i class="fas fa-download" aria-hidden="true"></i> <span>Tải CV PDF</span>
                                 </a>
                             </div>
                         </div>
+
                         <div class="about-info-cards">
                             <div class="info-card">
-                                <div class="info-card-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="info-card-icon"><i class="fas fa-mountain-sun"></i></div>
                                 <div class="info-card-body">
-                                    <div class="info-card-label">Đến từ</div>
+                                    <div class="info-card-label">Quê quán</div>
                                     <div class="info-card-text">Lâm Đồng, Việt Nam 🇻🇳</div>
                                 </div>
                             </div>
                             <div class="info-card">
                                 <div class="info-card-icon">
-                                    <img src="./assets/hutech.png" alt="HUTECH Logo"
-                                        style="width: 32px; height: 32px; object-fit: contain;">
+                                    <img src="./assets/hutech.png" alt="HUTECH Logo" style="width: 32px; height: 32px; object-fit: contain;">
                                 </div>
                                 <div class="info-card-body">
                                     <div class="info-card-label">Học tập tại</div>
-                                    <div class="info-card-text">ĐH CÔNG NGHỆ TP.HCM - HUTECH</div>
-                                    <div class="info-card-sub">Khoa Công nghệ Thông tin</div>
+                                    <div class="info-card-text">ĐH CÔNG NGHỆ TP.HCM — HUTECH</div>
+                                    <div class="info-card-sub">Sinh viên năm nhất • Khoa Công nghệ Thông tin</div>
                                 </div>
                             </div>
                             <div class="info-card">
-                                <div class="info-card-icon"><i class="fas fa-heart"></i></div>
+                                <div class="info-card-icon"><i class="fas fa-layer-group"></i></div>
                                 <div class="info-card-body">
-                                    <div class="info-card-label">Sở thích</div>
-                                    <div class="info-card-text">Lập trình • Nghe nhạc • Chơi game</div>
+                                    <div class="info-card-label">Thế mạnh</div>
+                                    <div class="info-card-text">WebGL 3D • PWA Offline • Canvas • Local AI</div>
                                 </div>
                             </div>
                         </div>
@@ -340,57 +375,59 @@
 
             <div class="tech-marquee-bar" aria-label="Kỹ năng và công nghệ">
                 <div class="tech-marquee-track">
-                    <span class="marquee-item"><i class="fab fa-react" style="color: #61DAFB;"></i> React</span>
+                    <span class="marquee-item"><i class="fas fa-cube" style="color: #22c55e;"></i> Three.js / WebGL</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-js" style="color: #F7DF1E;"></i> JavaScript</span>
+                    <span class="marquee-item"><i class="fab fa-js" style="color: #F7DF1E;"></i> JavaScript ES6+</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-html5" style="color: #E34F26;"></i> HTML5</span>
+                    <span class="marquee-item"><i class="fas fa-bolt" style="color: #4ade80;"></i> GSAP ScrollTrigger</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-css3-alt" style="color: #1572B6;"></i> CSS3</span>
+                    <span class="marquee-item"><i class="fas fa-wifi" style="color: #34d399;"></i> Offline PWA &amp; WebRTC</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-python" style="color: #3776AB;"></i> Python</span>
+                    <span class="marquee-item"><i class="fab fa-react" style="color: #38bdf8;"></i> React</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-node-js" style="color: #339933;"></i> Node.js</span>
+                    <span class="marquee-item"><i class="fab fa-html5" style="color: #fb923c;"></i> HTML5 Canvas</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-github"></i> GitHub</span>
+                    <span class="marquee-item"><i class="fab fa-python" style="color: #60a5fa;"></i> Python</span>
+                    <span class="marquee-sep">•</span>
+                    <span class="marquee-item"><i class="fab fa-node-js" style="color: #22c55e;"></i> Node.js</span>
+                    <span class="marquee-sep">•</span>
+                    <span class="marquee-item"><i class="fas fa-cloud" style="color: #f59e0b;"></i> Cloudflare Workers</span>
                     <span class="marquee-sep">•</span>
                     <span class="marquee-item"><i class="fas fa-cube" style="color: #22c55e;"></i> Three.js / WebGL</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fas fa-wind" style="color: #38bdf8;"></i> Tailwind CSS</span>
+                    <span class="marquee-item"><i class="fab fa-js" style="color: #F7DF1E;"></i> JavaScript ES6+</span>
                     <span class="marquee-sep">•</span>
-
-                    <span class="marquee-item"><i class="fab fa-react" style="color: #61DAFB;"></i> React</span>
+                    <span class="marquee-item"><i class="fas fa-bolt" style="color: #4ade80;"></i> GSAP ScrollTrigger</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-js" style="color: #F7DF1E;"></i> JavaScript</span>
+                    <span class="marquee-item"><i class="fas fa-wifi" style="color: #34d399;"></i> Offline PWA &amp; WebRTC</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-html5" style="color: #E34F26;"></i> HTML5</span>
+                    <span class="marquee-item"><i class="fab fa-react" style="color: #38bdf8;"></i> React</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-css3-alt" style="color: #1572B6;"></i> CSS3</span>
+                    <span class="marquee-item"><i class="fab fa-html5" style="color: #fb923c;"></i> HTML5 Canvas</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-python" style="color: #3776AB;"></i> Python</span>
+                    <span class="marquee-item"><i class="fab fa-python" style="color: #60a5fa;"></i> Python</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-node-js" style="color: #339933;"></i> Node.js</span>
+                    <span class="marquee-item"><i class="fab fa-node-js" style="color: #22c55e;"></i> Node.js</span>
                     <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fab fa-github"></i> GitHub</span>
-                    <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fas fa-cube" style="color: #22c55e;"></i> Three.js / WebGL</span>
-                    <span class="marquee-sep">•</span>
-                    <span class="marquee-item"><i class="fas fa-wind" style="color: #38bdf8;"></i> Tailwind CSS</span>
+                    <span class="marquee-item"><i class="fas fa-cloud" style="color: #f59e0b;"></i> Cloudflare Workers</span>
                     <span class="marquee-sep">•</span>
                 </div>
             </div>
         </section>
 
-        <section id="shortcuts-section" class="snap-section content-section">
+        <!-- =============================================================== -->
+        <!-- ACT 03: AUDIO CONSTELLATION & CONNECT (32% -> 48%)              -->
+        <!-- =============================================================== -->
+        <section id="shortcuts-section" class="act-section content-section" data-act="03">
             <div class="container shortcuts-container">
                 <div class="section-header reveal-element">
-                    <h2 class="section-title gradient-text">Liên Kết Nhanh</h2>
-                    <p class="section-subtitle">Không gian số, tiện ích học tập và mạng xã hội của FOT</p>
+                    <span class="act-eyebrow">ACT 03 // AUDIO CONSTELLATION FFT</span>
+                    <h2 class="section-title gradient-text">Liên Kết &amp; Chòm Sao Kết Nối</h2>
+                    <p class="section-subtitle">Bật Soundtrack bên trái để thấy chòm sao tinh thể 3D phía sau đập theo dải tần âm thanh thật</p>
                     <div class="section-divider"></div>
                 </div>
 
                 <div class="bento-grid reveal-element">
-
                     <div class="bento-card bento-social">
                         <div class="bento-card-header">
                             <div class="bento-card-icon"><i class="fas fa-share-nodes"></i></div>
@@ -419,19 +456,19 @@
                         <div class="bento-card-header">
                             <div class="bento-card-icon"><i class="fas fa-graduation-cap"></i></div>
                             <div>
-                                <h3 class="bento-card-title">Góc Học Tập & Công Cụ</h3>
-                                <p class="bento-card-sub">Dự án tiện ích do FOT xây dựng</p>
+                                <h3 class="bento-card-title">Góc Học Tập &amp; Công Cụ Live</h3>
+                                <p class="bento-card-sub">Sản phẩm thực tế do Lake Fot phát triển</p>
                             </div>
                         </div>
                         <div class="bento-links-wrap">
+                            <a href="https://giamthi.vercel.app" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
+                                <i class="fas fa-clipboard-check"></i> <span>Trợ Lý Giám Thị AI</span>
+                            </a>
                             <a href="https://kyluatonline.vercel.app" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
                                 <i class="fas fa-balance-scale"></i> <span>Kỷ Luật Online</span>
                             </a>
                             <a href="https://hotienphat.github.io/frame/" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
-                                <i class="fas fa-image"></i> <span>Tạo khung Avatar</span>
-                            </a>
-                            <a href="https://giamthi.vercel.app" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
-                                <i class="fas fa-clipboard-check"></i> <span>Hệ thống Trực Nề Nếp</span>
+                                <i class="fas fa-image"></i> <span>Tạo Khung Avatar</span>
                             </a>
                             <a href="https://txdaknong.daknong.edu.vn/" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
                                 <i class="fas fa-school"></i> <span>Trung Tâm GDTX</span>
@@ -443,8 +480,8 @@
                         <div class="bento-card-header">
                             <div class="bento-card-icon"><i class="fas fa-gamepad"></i></div>
                             <div>
-                                <h3 class="bento-card-title">Giải Trí & Chill</h3>
-                                <p class="bento-card-sub">Gaming & Âm nhạc</p>
+                                <h3 class="bento-card-title">Giải Trí &amp; Chill</h3>
+                                <p class="bento-card-sub">Gaming &amp; Âm nhạc</p>
                             </div>
                         </div>
                         <div class="bento-links-wrap">
@@ -465,13 +502,16 @@
 
                     <div class="bento-card bento-tools">
                         <div class="bento-card-header">
-                            <div class="bento-card-icon"><i class="fab fa-google"></i></div>
+                            <div class="bento-card-icon"><i class="fab fa-github"></i></div>
                             <div>
-                                <h3 class="bento-card-title">Google & Tiện Ích</h3>
-                                <p class="bento-card-sub">Làm việc trực tuyến</p>
+                                <h3 class="bento-card-title">Mã Nguồn &amp; Làm Việc</h3>
+                                <p class="bento-card-sub">GitHub, Google &amp; Tài liệu</p>
                             </div>
                         </div>
                         <div class="bento-links-wrap">
+                            <a href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
+                                <i class="fab fa-github"></i> <span>GitHub</span>
+                            </a>
                             <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="bento-pill-link">
                                 <i class="fab fa-youtube"></i> <span>YouTube</span>
                             </a>
@@ -487,257 +527,154 @@
             </div>
         </section>
 
-        <section id="projects-section" class="snap-section content-section">
+        <!-- =============================================================== -->
+        <!-- ACT 04: 3D PROJECT MONOLITHS GALLERY (48% -> 70%)               -->
+        <!-- =============================================================== -->
+        <section id="projects-section" class="act-section content-section projects-monolith-section" data-act="04">
             <div class="container projects-container">
-                <div class="section-header reveal-element">
-                    <h2 class="section-title gradient-text">Dự Án Nổi Bật</h2>
-                    <p class="section-subtitle">
-                        <span class="desktop-only-text">Rê chuột vào từng dải để mở rộng chi tiết dự án theo chiều ngang</span>
-                        <span class="mobile-only-text">Chạm vào từng dự án để xem chi tiết</span>
-                    </p>
-                    <div class="section-divider"></div>
+                <div class="section-header projects-header-row reveal-element">
+                    <div>
+                        <span class="act-eyebrow">ACT 04 // 3D PROJECT MONOLITHS</span>
+                        <h2 class="section-title gradient-text">Hành Lang Dự Án 3D</h2>
+                        <p class="section-subtitle">Cuộn hoặc chọn từng tấm bia để camera lướt qua 4 dự án nổi bật cùng bản dựng 3D Key-Art</p>
+                    </div>
+                    <button type="button" data-open-lab-archive class="lab-archive-trigger-btn">
+                        <i class="fas fa-flask" aria-hidden="true"></i>
+                        <span>Lab Archive (+3 Live Apps)</span>
+                    </button>
                 </div>
 
-                <div class="horizontal-accordion reveal-element">
-
-                    <div class="accordion-panel active" data-index="0">
-                        <div class="panel-glow" style="background: radial-gradient(circle at center, rgba(168,85,247,0.3), transparent 70%);"></div>
-                        <div class="panel-inner">
-                            <div class="panel-head">
-                                <span class="panel-num">01</span>
-                                <span class="panel-badge">Không gian 3D WebGL</span>
+                <div class="monolith-showcase-layout reveal-element">
+                    <div class="monolith-spotlight-card glass-panel">
+                        <div class="monolith-preview-media">
+                            <img id="monolithActivePreviewImg" src="./assets/generated/project-giamthi.jpg" alt="Trợ Lý Giám Thị AI v5.0">
+                            <div class="monolith-preview-overlay">
+                                <span id="monolithActiveNum" class="monolith-big-num">01</span>
+                                <span id="monolithActiveBadge" class="monolith-badge-pill">Offline PWA • MQTT &amp; WebRTC P2P</span>
                             </div>
-                            <div class="panel-vertical-title">
-                                <span>3D SEASONS TREE</span>
-                            </div>
-                            <div class="panel-expanded-content">
-                                <h3 class="panel-title">3D Seasons Interactive Tree</h3>
-                                <p class="panel-desc">Mô hình cây Bonsai nghệ thuật trên đảo bay viễn tưởng, chuyển động và biến đổi hiệu ứng 4 mùa Xuân, Hạ, Thu, Đông sống động bằng Three.js.</p>
-                                <div class="panel-tech-tags">
-                                    <span>Three.js</span>
-                                    <span>WebGL</span>
-                                    <span>GSAP</span>
-                                </div>
-                                <div class="panel-btn-group">
-                                    <a href="#tree-3d-section" class="panel-action-btn primary"><i class="fas fa-play"></i> Trải nghiệm</a>
-                                    <a href="https://github.com/hotienphat/web" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary"><i class="fab fa-github"></i> GitHub</a>
-                                </div>
+                        </div>
+                        <div class="monolith-spotlight-body">
+                            <h3 id="monolithActiveTitle" class="monolith-title">Trợ Lý Giám Thị AI v5.0</h3>
+                            <p id="monolithActiveSub" class="monolith-subtitle">Hệ thống Trực Nề Nếp &amp; Giám Thị Thông Minh 0đ</p>
+                            <p id="monolithActiveDesc" class="monolith-desc">Nền tảng Offline-first PWA lưu trữ IndexedDB kết hợp đồng bộ đa thiết bị Host/Client qua MQTT &amp; WebRTC P2P.</p>
+                            <ul id="monolithActiveHighlights" class="monolith-highlights"></ul>
+                            <div id="monolithActiveTags" class="panel-tech-tags"></div>
+                            <div class="panel-btn-group">
+                                <a id="monolithActivePrimaryBtn" href="https://giamthi.vercel.app" target="_blank" rel="noopener noreferrer" class="panel-action-btn primary">
+                                    <i class="fas fa-external-link-alt"></i> <span>Mở Ứng Dụng Live</span>
+                                </a>
+                                <a id="monolithActiveGithubBtn" href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary">
+                                    <i class="fab fa-github"></i> <span>GitHub</span>
+                                </a>
                             </div>
                         </div>
                     </div>
 
-                    <div class="accordion-panel" data-index="1">
-                        <div class="panel-glow" style="background: radial-gradient(circle at center, rgba(34,211,238,0.3), transparent 70%);"></div>
-                        <div class="panel-inner">
-                            <div class="panel-head">
-                                <span class="panel-num">02</span>
-                                <span class="panel-badge">Quản lý nề nếp</span>
-                            </div>
-                            <div class="panel-vertical-title">
-                                <span>KỶ LUẬT ONLINE</span>
-                            </div>
-                            <div class="panel-expanded-content">
-                                <h3 class="panel-title">Kỷ Luật Online</h3>
-                                <p class="panel-desc">Hệ thống theo dõi nề nếp và quản lý kỷ luật học sinh trực tuyến thông minh, số hóa báo cáo và thống kê nhanh chóng cho nhà trường.</p>
-                                <div class="panel-tech-tags">
-                                    <span>Web App</span>
-                                    <span>Next.js</span>
-                                    <span>Vercel</span>
-                                </div>
-                                <div class="panel-btn-group">
-                                    <a href="https://kyluatonline.vercel.app" target="_blank" rel="noopener noreferrer" class="panel-action-btn primary"><i class="fas fa-external-link-alt"></i> Xem Demo</a>
-                                    <a href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary"><i class="fab fa-github"></i> GitHub</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-panel" data-index="2">
-                        <div class="panel-glow" style="background: radial-gradient(circle at center, rgba(236,72,153,0.3), transparent 70%);"></div>
-                        <div class="panel-inner">
-                            <div class="panel-head">
-                                <span class="panel-num">03</span>
-                                <span class="panel-badge">Công cụ Canvas</span>
-                            </div>
-                            <div class="panel-vertical-title">
-                                <span>TẠO KHUNG AVATAR</span>
-                            </div>
-                            <div class="panel-expanded-content">
-                                <h3 class="panel-title">Tạo Khung Avatar</h3>
-                                <p class="panel-desc">Web app tạo khung ảnh đại diện cho chiến dịch sự kiện, hỗ trợ căn chỉnh hình ảnh trực quan và tải về với chất lượng cao.</p>
-                                <div class="panel-tech-tags">
-                                    <span>Canvas API</span>
-                                    <span>Responsive</span>
-                                    <span>JavaScript</span>
-                                </div>
-                                <div class="panel-btn-group">
-                                    <a href="https://hotienphat.github.io/frame/" target="_blank" rel="noopener noreferrer" class="panel-action-btn primary"><i class="fas fa-external-link-alt"></i> Xem Demo</a>
-                                    <a href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary"><i class="fab fa-github"></i> GitHub</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="accordion-panel" data-index="3">
-                        <div class="panel-glow" style="background: radial-gradient(circle at center, rgba(16,185,129,0.3), transparent 70%);"></div>
-                        <div class="panel-inner">
-                            <div class="panel-head">
-                                <span class="panel-num">04</span>
-                                <span class="panel-badge">Trực nề nếp & Giám thị</span>
-                            </div>
-                            <div class="panel-vertical-title">
-                                <span>HỆ THỐNG TRỰC NỀ NẾP</span>
-                            </div>
-                            <div class="panel-expanded-content">
-                                <h3 class="panel-title">Hệ Thống Trực Nề Nếp</h3>
-                                <p class="panel-desc">Nền tảng hỗ trợ điều phối và quản lý trực nề nếp thi đua trực tuyến (Offline PWA & WebRTC P2P), tối ưu hóa quá trình làm việc và ghi nhận báo cáo nhanh chóng.</p>
-                                <div class="panel-tech-tags">
-                                    <span>PWA</span>
-                                    <span>WebRTC</span>
-                                    <span>Vercel</span>
-                                </div>
-                                <div class="panel-btn-group">
-                                    <a href="https://giamthi.vercel.app" target="_blank" rel="noopener noreferrer" class="panel-action-btn primary"><i class="fas fa-external-link-alt"></i> Xem Demo</a>
-                                    <a href="https://github.com/hotienphat" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary"><i class="fab fa-github"></i> GitHub</a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                    <div id="monolithCardsGrid" class="monolith-selector-list" aria-label="Chọn dự án nổi bật"></div>
                 </div>
             </div>
         </section>
 
-        <section id="tree-3d-section" class="snap-section content-section">
-            <div class="container tree-section-container">
-                <div class="section-header reveal-element">
-                    <h2 class="section-title gradient-text">Cây 3D Tương Tác</h2>
-                    <p class="section-subtitle">Mô hình cây 3D được vẽ trực tiếp bằng Three.js &bull; Xoay, thu phóng và chuyển đổi 4 mùa</p>
-                    <div class="section-divider"></div>
+        <!-- =============================================================== -->
+        <!-- ACT 05: 4-SEASON BONSAI ISLAND + X-RAY + CAMERA AI (70% -> 88%) -->
+        <!-- =============================================================== -->
+        <section id="tree-3d-section" class="act-section bonsai-stage-section" data-act="05">
+            <div class="container bonsai-hud-container">
+                <div class="section-header bonsai-stage-header reveal-element">
+                    <span class="act-eyebrow">ACT 05 // 4-SEASON BONSAI • X-RAY HOLOGRAM • CAMERA AI</span>
+                    <h2 class="section-title gradient-text">Đảo Bonsai 4 Mùa &amp; Thị Giác Tay AI</h2>
+                    <p class="section-subtitle">Cuộn để chuyển mùa Xuân → Hạ → Thu → Đông, quét tia X-Ray Wireframe hoặc bật chế độ Tương Tác Tự Do / Camera AI</p>
                 </div>
 
-                <div class="tree-3d-wrapper reveal-element">
-                    <div class="tree-hint-badge">
-                        <i class="fas fa-hand-pointer"></i> <span><span class="desktop-only-text">Kéo để xoay &bull; Cuộn để phóng to</span><span class="mobile-only-text">Chạm & kéo để xoay 3D</span></span>
-                    </div>
-
+                <!-- Open viewport window framing the live fullscreen Three.js Bonsai Island -->
+                <div class="bonsai-viewport-frame">
                     <div class="tree-top-toolbar">
-
-                        <button id="treeCameraBtn" class="tree-tool-btn tree-cam-btn" title="Bật điều khiển cử chỉ tay qua Camera" aria-label="Bật camera cử chỉ tay">
-                            <i class="fas fa-video"></i> <span>Camera AI</span>
+                        <button type="button" id="treeExploreToggleBtn" class="tree-tool-btn tree-explore-btn" title="Mở khóa xoay &amp; zoom 360° trực tiếp bằng chuột" aria-label="Bật tương tác tự do OrbitControls">
+                            <i class="fas fa-up-down-left-right" aria-hidden="true"></i> <span>Tương Tác Tự Do</span>
                         </button>
 
-                        <button id="treeStopCamBtn" class="tree-tool-btn tree-cam-stop-btn" title="Tắt Camera" style="display:none;" aria-label="Tắt camera">
-                            <span class="cam-dot-pulse"></span> <i class="fas fa-video-slash"></i> <span>Tắt Cam</span>
+                        <button type="button" id="treeXrayToggleBtn" class="tree-tool-btn tree-xray-btn" title="Bật / Tắt chế độ X-Ray Wireframe Hologram" aria-pressed="false" aria-label="Chế độ X-Ray Wireframe">
+                            <i class="fas fa-cubes" aria-hidden="true"></i> <span>X-Ray Wireframe</span>
                         </button>
 
-                        <button id="treeGestureGuideBtn" class="tree-tool-btn tree-guide-btn" title="Hướng dẫn điều khiển bằng tay" aria-label="Hướng dẫn cử chỉ tay">
-                            <i class="fas fa-hand-sparkles"></i>
+                        <button type="button" id="treeCameraBtn" class="tree-tool-btn tree-cam-btn" title="Bật điều khiển cử chỉ tay cục bộ qua Camera (MediaPipe Hands)" aria-label="Bật Camera AI cử chỉ tay">
+                            <i class="fas fa-video" aria-hidden="true"></i> <span>Camera AI</span>
                         </button>
-                        <button id="treeRotateToggleBtn" class="tree-tool-btn active" title="Bật / Tắt tự động xoay" aria-label="Tự xoay">
-                            <i class="fas fa-sync-alt fa-spin"></i> <span>Tự xoay</span>
+
+                        <button type="button" id="treeStopCamBtn" class="tree-tool-btn tree-cam-stop-btn" title="Tắt Camera AI" style="display: none;" aria-label="Tắt Camera AI">
+                            <span class="cam-dot-pulse"></span> <i class="fas fa-video-slash" aria-hidden="true"></i> <span>Tắt Cam</span>
                         </button>
-                        <button id="treeResetBtn" class="tree-tool-btn" title="Đặt lại góc nhìn mặc định" aria-label="Đặt lại góc nhìn">
-                            <i class="fas fa-undo-alt"></i> <span>Đặt lại</span>
+
+                        <button type="button" id="treeGestureGuideBtn" class="tree-tool-btn tree-guide-btn" title="Hướng dẫn điều khiển bằng cử chỉ tay" aria-label="Hướng dẫn cử chỉ tay">
+                            <i class="fas fa-hand-sparkles" aria-hidden="true"></i>
+                        </button>
+
+                        <button type="button" id="treeRotateToggleBtn" class="tree-tool-btn active" title="Bật / Tắt tự động xoay" aria-label="Tự xoay">
+                            <i class="fas fa-sync-alt fa-spin" aria-hidden="true"></i> <span>Tự xoay</span>
+                        </button>
+
+                        <button type="button" id="treeResetBtn" class="tree-tool-btn" title="Đặt lại góc nhìn Bonsai" aria-label="Đặt lại góc nhìn">
+                            <i class="fas fa-undo-alt" aria-hidden="true"></i> <span>Đặt lại</span>
                         </button>
                     </div>
 
-                    <div id="treeGestureFeedback" class="tree-gesture-feedback" style="display: none;">
+                    <div id="treeGestureFeedback" class="tree-gesture-feedback" role="status" aria-live="polite" style="display: none;">
                         <span class="gesture-icon">🖐️</span> <span id="treeGestureText" class="gesture-text">Đang nhận diện bàn tay...</span>
                     </div>
 
-                    <div id="treePipWrapper" class="tree-pip-wrapper" style="display: none;" title="Bàn tay điều khiển (Camera cục bộ bảo mật)">
+                    <div id="treePipWrapper" class="tree-pip-wrapper" style="display: none;" title="Bàn tay điều khiển (Camera cục bộ bảo mật 100%)">
                         <video id="treePipVideo" class="tree-pip-video" playsinline muted autoplay></video>
                         <canvas id="treePipCanvas" class="tree-pip-canvas"></canvas>
                         <div class="pip-hand-dot" id="pipHandDot"></div>
                     </div>
 
-                    <div id="treeGestureModal" class="tree-gesture-modal" style="display: none;">
-                        <div class="gesture-modal-backdrop" id="gestureModalBackdrop"></div>
-                        <div class="gesture-modal-card glass-panel">
-                            <div class="gesture-modal-header">
-                                <div class="gesture-modal-title">
-                                    <i class="fas fa-hand-sparkles gradient-icon"></i>
-                                    <span>Điều Khiển Bằng Tay Qua Camera</span>
-                                </div>
-                                <button id="closeGestureModalBtn" class="gesture-close-btn" title="Đóng">&times;</button>
-                            </div>
-                            <div class="gesture-modal-body">
-                                <div class="gesture-item">
-                                    <div class="gesture-item-icon">🖐️</div>
-                                    <div class="gesture-item-info">
-                                        <strong>Xoay cây 3D:</strong>
-                                        <p>Di chuyển bàn tay sang Trái / Phải / Lên / Xuống để xoay cây tự do.</p>
-                                    </div>
-                                </div>
-                                <div class="gesture-item">
-                                    <div class="gesture-item-icon">🔍</div>
-                                    <div class="gesture-item-info">
-                                        <strong>Thu phóng (Zoom):</strong>
-                                        <p>Đưa tay lại gần camera để phóng to (Zoom In), đưa tay ra xa để thu nhỏ (Zoom Out).</p>
-                                    </div>
-                                </div>
-                                <div class="gesture-item">
-                                    <div class="gesture-item-icon">🌸</div>
-                                    <div class="gesture-item-info">
-                                        <strong>Đổi 4 mùa (Số ngón tay):</strong>
-                                        <p>Giơ 1 ngón: Xuân 🌸 &bull; 2 ngón: Hạ ☀️ &bull; 3 ngón: Thu 🍁 &bull; 4 ngón: Đông ❄️</p>
-                                    </div>
-                                </div>
-                                <div class="gesture-security-note">
-                                    <i class="fas fa-shield-alt"></i> <span>Camera được xử lý 100% trực tiếp trên máy của bạn, hoàn toàn bảo mật.</span>
-                                </div>
-                            </div>
+                    <div class="bonsai-bottom-bar">
+                        <div class="tree-controls glass-panel" role="group" aria-label="Chọn mùa cho cây Bonsai 3D">
+                            <button type="button" class="season-btn active" data-season="spring" title="Mùa Xuân — Hoa Anh Đào"><i class="fas fa-seedling" style="color: #ff9ebb;"></i> <span>Xuân</span></button>
+                            <button type="button" class="season-btn" data-season="summer" title="Mùa Hạ — Lục Bảo Đom Đóm"><i class="fas fa-sun" style="color: #34d399;"></i> <span>Hạ</span></button>
+                            <button type="button" class="season-btn" data-season="autumn" title="Mùa Thu — Lá Phong Vàng"><i class="fab fa-canadian-maple-leaf" style="color: #fb923c;"></i> <span>Thu</span></button>
+                            <button type="button" class="season-btn" data-season="winter" title="Mùa Đông — Tuyết Rơi &amp; Hologram"><i class="fas fa-snowflake" style="color: #7dd3fc;"></i> <span>Đông</span></button>
                         </div>
-                    </div>
-
-                    <div id="tree-canvas-container">
-                        <div class="tree-loader" id="treeLoader">
-                            <div class="tree-loader-spinner"></div>
-                            <span>Đang dựng không gian 3D...</span>
-                        </div>
-                    </div>
-
-                    <div class="tree-controls glass-panel">
-                        <button class="season-btn active" data-season="spring" title="Mùa Xuân"><i class="fas fa-seedling" style="color: #ffb7c5;"></i> <span>Xuân</span></button>
-                        <button class="season-btn" data-season="summer" title="Mùa Hạ"><i class="fas fa-sun" style="color: #34d399;"></i> <span>Hạ</span></button>
-                        <button class="season-btn" data-season="autumn" title="Mùa Thu"><i class="fab fa-canadian-maple-leaf" style="color: #fb923c;"></i> <span>Thu</span></button>
-                        <button class="season-btn" data-season="winter" title="Mùa Đông"><i class="fas fa-snowflake" style="color: #93c5fd;"></i> <span>Đông</span></button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <section id="donate-section" class="snap-section content-section">
+        <!-- =============================================================== -->
+        <!-- ACT 06: TWILIGHT COFFEE & DONATE / CONTACT (88% -> 100%)        -->
+        <!-- =============================================================== -->
+        <section id="donate-section" class="act-section content-section" data-act="06">
             <div class="container donate-container">
                 <div class="section-header reveal-element">
-                    <h2 class="section-title gradient-text">Ủng Hộ & Cà Phê ☕</h2>
-                    <p class="section-subtitle">Nếu bạn muốn mời mình một ly cà phê để tiếp thêm năng lượng sáng tạo</p>
+                    <span class="act-eyebrow">ACT 06 // TWILIGHT COFFEE HORIZON</span>
+                    <h2 class="section-title"><span class="gradient-text">Ủng Hộ Cà Phê &amp; Liên Hệ</span> <span class="emoji-natural" aria-hidden="true">☕</span></h2>
+                    <p class="section-subtitle">Mời mình một ly cà phê tiếp thêm năng lượng sáng tạo hoặc gửi lời nhắn hợp tác trực tiếp</p>
                     <div class="section-divider"></div>
                 </div>
-                <div class="donate-grid">
 
+                <div class="donate-grid">
                     <div class="donate-card momo-card reveal-left">
                         <div class="donate-card-header">
                             <div class="donate-card-title">
                                 <i class="fas fa-wallet momo-icon"></i>
-                                <span>Momo</span>
+                                <span>MoMo</span>
                             </div>
-                            <button data-qr-target="momoQrPlaceholder" class="toggle-qr-btn momo-qr-btn">Hiện QR</button>
+                            <button type="button" data-qr-target="momoQrPlaceholder" class="toggle-qr-btn momo-qr-btn">Hiện QR</button>
                         </div>
                         <div id="momoQrPlaceholder" class="qr-placeholder hidden">
-                            <img src="./assets/Momo.png" alt="Momo QR Code">
+                            <img src="./assets/Momo.png" alt="MoMo QR Code" loading="lazy">
                         </div>
                         <div class="donate-info">
                             <div class="donate-info-row">
                                 <div>
-                                    <div class="donate-info-label">Số Momo</div>
+                                    <div class="donate-info-label">Số MoMo</div>
                                     <div class="donate-info-value" id="momoNumber">0376178578</div>
                                 </div>
-                                <button id="copyMomoNumberBtn" class="copy-btn momo-copy" title="Sao chép">
+                                <button type="button" id="copyMomoNumberBtn" class="copy-btn momo-copy" title="Sao chép số MoMo">
                                     <i class="fas fa-copy"></i> Sao chép
                                 </button>
                             </div>
-                            <div id="copyMomoNotification" class="copy-notification">✓ Đã sao chép số Momo!</div>
+                            <div id="copyMomoNotification" class="copy-notification">✓ Đã sao chép số MoMo!</div>
                         </div>
                     </div>
 
@@ -747,22 +684,22 @@
                                 <i class="fas fa-university bank-icon"></i>
                                 <span>Ngân Hàng</span>
                             </div>
-                            <button data-qr-target="bankQrPlaceholder" class="toggle-qr-btn bank-qr-btn">Hiện QR</button>
+                            <button type="button" data-qr-target="bankQrPlaceholder" class="toggle-qr-btn bank-qr-btn">Hiện QR</button>
                         </div>
                         <div id="bankQrPlaceholder" class="qr-placeholder hidden">
-                            <img src="./assets/Viettin.png" alt="Bank QR Code">
+                            <img src="./assets/Viettin.png" alt="VietinBank QR Code" loading="lazy">
                         </div>
                         <div class="donate-info">
                             <div class="donate-info-row">
                                 <span class="donate-info-label">Ngân hàng</span>
-                                <span class="donate-info-value" id="bankName">VIETTINBANK</span>
+                                <span class="donate-info-value" id="bankName">VIETINBANK</span>
                             </div>
                             <div class="donate-info-row">
                                 <div>
                                     <div class="donate-info-label">Số tài khoản</div>
                                     <div class="donate-info-value" id="accountNumber">105882966120</div>
                                 </div>
-                                <button id="copyAccountNumberBtn" class="copy-btn bank-copy" title="Sao chép">
+                                <button type="button" id="copyAccountNumberBtn" class="copy-btn bank-copy" title="Sao chép số tài khoản">
                                     <i class="fas fa-copy"></i> Sao chép
                                 </button>
                             </div>
@@ -775,33 +712,55 @@
                     </div>
                 </div>
 
-                <div class="contact-footer-wrap">
-                    <p style="color: var(--text-secondary); margin-bottom: 0.5rem; font-size: 0.95rem;">Gửi email liên hệ trực tiếp cho mình qua:</p>
-                    <a href="mailto:tienfot208@gmail.com" class="footer-email-link">
-                        <i class="fas fa-envelope"></i> tienfot208@gmail.com
-                    </a>
-                    <p class="copyright-text">© <span id="currentYear"></span> Hồ Tiến Phát (Lake Fot). All rights reserved.</p>
+                <!-- Quick Contact Box -->
+                <div class="quick-contact-card glass-panel reveal-element">
+                    <div class="quick-contact-head">
+                        <div>
+                            <h3 class="quick-contact-title"><i class="fas fa-paper-plane"></i> Hộp Liên Hệ Nhanh</h3>
+                            <p class="quick-contact-sub">Trao đổi cơ hội thực tập, dự án web 3D hoặc hợp tác sáng tạo</p>
+                        </div>
+                        <div class="quick-contact-direct">
+                            <a href="mailto:tienfot208@gmail.com" class="footer-email-link">
+                                <i class="fas fa-envelope"></i> tienfot208@gmail.com
+                            </a>
+                            <button type="button" id="copyEmailDirectBtn" class="copy-btn bank-copy" title="Sao chép email">
+                                <i class="fas fa-copy"></i> Copy Email
+                            </button>
+                        </div>
+                    </div>
+                    <form id="quickContactForm" class="quick-contact-form">
+                        <input type="text" id="contactSenderName" class="quick-input" placeholder="Tên / Công ty của bạn..." autocomplete="name" required>
+                        <input type="text" id="contactMessageBody" class="quick-input quick-input-msg" placeholder="Lời nhắn ngắn gọn cho Hồ Tiến Phát..." required>
+                        <button type="submit" class="panel-action-btn primary">
+                            <i class="fas fa-paper-plane"></i> <span>Gửi Email</span>
+                        </button>
+                    </form>
+                    <div id="quickContactStatus" class="copy-notification" role="status" aria-live="polite" style="display: none;"></div>
                 </div>
+
+                <footer class="contact-footer-wrap">
+                    <p class="copyright-text">© <span id="currentYear">2026</span> Hồ Tiến Phát (Lake Fot) • Engineered with Three.js r172, GSAP ScrollTrigger, Lenis &amp; Web Audio FFT.</p>
+                </footer>
             </div>
         </section>
+    </main>
 
-    </div>
-
-    <button id="playerDockBtn" class="player-dock-btn" title="Mở Danh Sách Nhạc" aria-label="Mở danh sách nhạc">
-        <div class="dock-equalizer">
+    <!-- Floating Soundtrack Dock & Slide-out Drawer -->
+    <button type="button" id="playerDockBtn" class="player-dock-btn" title="Mở Danh Sách Nhạc &amp; FFT" aria-label="Mở trình phát nhạc Soundtrack">
+        <div class="dock-equalizer" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
         </div>
         <span class="dock-text">SOUNDTRACK</span>
     </button>
 
-    <div id="playerDrawerBackdrop" class="player-drawer-backdrop"></div>
-    <div id="playerPanel" class="player-drawer">
+    <div id="playerDrawerBackdrop" class="player-drawer-backdrop" data-lenis-prevent></div>
+    <aside id="playerPanel" class="player-drawer" aria-label="Trình phát nhạc Soundtrack">
         <div class="drawer-header">
             <div class="drawer-title-wrap">
                 <i class="fas fa-compact-disc fa-spin-pulse"></i>
-                <span>SOUNDTRACK • PLAYLIST</span>
+                <span>SOUNDTRACK • FFT LIVE</span>
             </div>
-            <button id="closePlayerBtn" class="close-drawer-btn" title="Đóng danh sách">
+            <button type="button" id="closePlayerBtn" class="close-drawer-btn" title="Đóng danh sách" aria-label="Đóng trình phát nhạc">
                 <i class="fas fa-times"></i>
             </button>
         </div>
@@ -818,32 +777,34 @@
                 <p class="song-artist" id="songArtist">Quang Hùng MasterD, Captain Boy, Pháp Kiều, Coolkid &amp; Danny Chung</p>
             </div>
 
+            <canvas id="drawerSpectrumCanvas" class="drawer-spectrum-canvas" width="280" height="44" aria-hidden="true"></canvas>
+
             <div class="drawer-progress-box">
                 <span id="currentTime">0:00</span>
-                <input type="range" id="musicProgressBar" value="0" step="1">
+                <input type="range" id="musicProgressBar" aria-label="Tiến độ bài hát" min="0" max="100" value="0" step="1">
                 <span id="durationTime">0:00</span>
             </div>
 
             <div class="drawer-controls">
-                <button id="prevTrackBtn" title="Bài trước" aria-label="Bài trước" class="music-control-button">
+                <button type="button" id="prevTrackBtn" title="Bài trước" aria-label="Bài trước" class="music-control-button">
                     <i class="fas fa-backward-step fa-lg"></i>
                 </button>
-                <button id="playPauseMusicBtn" title="Phát/Tạm dừng" aria-label="Phát/Tạm dừng" class="play-pause-btn-main">
+                <button type="button" id="playPauseMusicBtn" title="Phát / Tạm dừng" aria-label="Phát hoặc tạm dừng" class="play-pause-btn-main">
                     <i class="fas fa-play fa-lg"></i>
                 </button>
-                <button id="stopMusicBtn" title="Dừng" aria-label="Dừng" class="music-control-button">
+                <button type="button" id="stopMusicBtn" title="Dừng" aria-label="Dừng nhạc" class="music-control-button">
                     <i class="fas fa-stop fa-lg"></i>
                 </button>
-                <button id="nextTrackBtn" title="Bài kế tiếp" aria-label="Bài kế tiếp" class="music-control-button">
+                <button type="button" id="nextTrackBtn" title="Bài kế tiếp" aria-label="Bài kế tiếp" class="music-control-button">
                     <i class="fas fa-forward-step fa-lg"></i>
                 </button>
-                <button id="toggleLyricsBtn" title="Lời bài hát" aria-label="Lời bài hát" class="music-control-button" style="color: var(--accent-cyan);">
+                <button type="button" id="toggleLyricsBtn" title="Bật / Tắt lời bài hát Dynamic Island" aria-label="Bật tắt lời bài hát" class="music-control-button">
                     <i class="fas fa-closed-captioning"></i>
                 </button>
             </div>
 
             <div class="drawer-volume-box">
-                <button id="volumeBtn" title="Tắt/Mở tiếng" aria-label="Tắt/Mở tiếng" class="music-control-button">
+                <button type="button" id="volumeBtn" title="Tắt / Mở tiếng" aria-label="Tắt hoặc mở tiếng" class="music-control-button">
                     <i class="fas fa-volume-high"></i>
                 </button>
                 <input type="range" id="volumeSlider" aria-label="Âm lượng" min="0" max="1" step="0.01" value="1">
@@ -851,19 +812,155 @@
         </div>
 
         <div class="drawer-playlist-section">
-            <h5 class="playlist-section-title">DANH SÁCH BÀI HÁT</h5>
-            <div id="playlistList" class="playlist-track-list">
+            <h5 class="playlist-section-title">DANH SÁCH BÀI HÁT (OPTIMIZED MP3)</h5>
+            <div id="playlistList" class="playlist-track-list"></div>
+        </div>
+    </aside>
 
+    <!-- Lab Archive Slide-out Drawer (3 Extra Live GitHub Projects) -->
+    <div id="labArchiveBackdrop" class="player-drawer-backdrop" data-lenis-prevent></div>
+    <aside id="labArchiveDrawer" class="lab-archive-drawer" aria-label="Lab Archive — Dự án bổ sung trên GitHub">
+        <div class="drawer-header">
+            <div class="drawer-title-wrap">
+                <i class="fas fa-flask"></i>
+                <span>LAB ARCHIVE • LIVE REPOS</span>
+            </div>
+            <button type="button" id="closeLabArchiveBtn" class="close-drawer-btn" title="Đóng Lab Archive" aria-label="Đóng Lab Archive">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <p class="lab-archive-intro">3 ứng dụng web phụ trợ khác đang chạy live trên Vercel &amp; GitHub của Hồ Tiến Phát:</p>
+        <div id="labArchiveList" class="lab-archive-list"></div>
+    </aside>
+
+    <!-- Hand Gesture Guide Modal -->
+    <div id="treeGestureModal" class="tree-gesture-modal" style="display: none;" role="dialog" aria-modal="true" aria-label="Hướng dẫn điều khiển bằng tay">
+        <div class="gesture-modal-backdrop" id="gestureModalBackdrop"></div>
+        <div class="gesture-modal-card glass-panel">
+            <div class="gesture-modal-header">
+                <div class="gesture-modal-title">
+                    <i class="fas fa-hand-sparkles gradient-icon"></i>
+                    <span>Điều Khiển Bằng Tay Qua Camera AI</span>
+                </div>
+                <button type="button" id="closeGestureModalBtn" class="gesture-close-btn" title="Đóng" aria-label="Đóng">&times;</button>
+            </div>
+            <div class="gesture-modal-body">
+                <div class="gesture-item">
+                    <div class="gesture-item-icon">🖐️</div>
+                    <div class="gesture-item-info">
+                        <strong>Xoay cây Bonsai 3D:</strong>
+                        <p>Di chuyển bàn tay Trái / Phải / Lên / Xuống để xoay 360° mượt mà.</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-item-icon">✊</div>
+                    <div class="gesture-item-info">
+                        <strong>Nắm chặt bàn tay (Giữ góc nhìn):</strong>
+                        <p>Khóa ngay góc nhìn hiện tại, không xoay hay zoom ngoài ý muốn.</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-item-icon">🔍</div>
+                    <div class="gesture-item-info">
+                        <strong>Thu phóng (Zoom):</strong>
+                        <p>Đưa tay lại gần camera để phóng to, đưa ra xa để thu nhỏ.</p>
+                    </div>
+                </div>
+                <div class="gesture-item">
+                    <div class="gesture-item-icon">🌸</div>
+                    <div class="gesture-item-info">
+                        <strong>Đổi 4 mùa (Số ngón tay):</strong>
+                        <p>1 ngón: Xuân 🌸 &bull; 2 ngón: Hạ ☀️ &bull; 3 ngón: Thu 🍁 &bull; 4+ ngón: Đông ❄️</p>
+                    </div>
+                </div>
+                <div class="gesture-security-note">
+                    <i class="fas fa-shield-alt"></i> <span>MediaPipe Hands chạy 100% cục bộ trên trình duyệt của bạn, không gửi hình ảnh lên máy chủ.</span>
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js" defer></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
-    <script src="data.js" defer></script>
-    <script src="tree.js" defer></script>
-    <script src="script.js" defer></script>
+    <!-- In-Page CV PDF Viewer Modal -->
+    <div id="cvViewerModal" class="cv-viewer-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Xem trực tiếp CV Hồ Tiến Phát">
+        <div id="cvModalBackdrop" class="cmd-modal-backdrop"></div>
+        <div class="cv-modal-shell glass-panel">
+            <div class="cv-modal-header">
+                <div class="cv-modal-title">
+                    <i class="fas fa-file-pdf"></i>
+                    <span>CV_Ho_Tien_Phat_Portfolio.pdf</span>
+                </div>
+                <div class="cv-modal-actions">
+                    <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" target="_blank" rel="noopener noreferrer" class="panel-action-btn secondary">
+                        <i class="fas fa-external-link-alt"></i> <span>Tab mới</span>
+                    </a>
+                    <a href="./assets/CV_Ho_Tien_Phat_Portfolio.pdf" download="CV_Ho_Tien_Phat_Portfolio.pdf" class="panel-action-btn primary">
+                        <i class="fas fa-download"></i> <span>Tải về</span>
+                    </a>
+                    <button type="button" id="closeCvModalBtn" class="close-drawer-btn" title="Đóng" aria-label="Đóng trình xem CV">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="cv-modal-body">
+                <iframe id="cvPdfFrame" title="CV Hồ Tiến Phát PDF Viewer" class="cv-pdf-iframe"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spotlight Command Palette (Ctrl+K) + AI Portfolio Concierge -->
+    <div id="commandPaletteModal" class="cmd-palette-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Spotlight Command Palette và Trợ lý AI">
+        <div id="cmdPaletteBackdrop" class="cmd-modal-backdrop"></div>
+        <div class="cmd-palette-shell glass-panel">
+            <div class="cmd-palette-tabs">
+                <button type="button" id="cmdTabSearch" class="cmd-tab-btn active">
+                    <i class="fas fa-terminal"></i> <span>Spotlight Commands</span>
+                </button>
+                <button type="button" id="cmdTabAi" class="cmd-tab-btn">
+                    <i class="fas fa-wand-magic-sparkles"></i> <span>Hỏi AI về Lake Fot</span>
+                </button>
+                <button type="button" id="cmdPaletteCloseBtn" class="close-drawer-btn" title="Đóng (Esc)" aria-label="Đóng bảng lệnh">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <!-- Tab 1: Command Search -->
+            <div id="cmdSearchPane" class="cmd-pane">
+                <div class="cmd-input-row">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="cmdPaletteInput" class="cmd-search-input" placeholder="Tìm hồi 3D, dự án, bài hát, xem CV, bật X-Ray..." autocomplete="off">
+                    <kbd class="spotlight-kbd">ESC</kbd>
+                </div>
+                <div id="cmdPaletteResults" class="cmd-results-list"></div>
+            </div>
+
+            <!-- Tab 2: AI Portfolio Concierge -->
+            <div id="cmdAiPane" class="cmd-pane hidden">
+                <div class="ai-concierge-header">
+                    <span class="ai-status-dot"></span>
+                    <span id="aiConciergeBadge" class="ai-mode-badge">Local Concierge Engine</span>
+                </div>
+                <div class="ai-prompt-chips">
+                    <button type="button" class="ai-prompt-chip" data-question="Dự án Trợ Lý Giám Thị AI v5.0 có gì nổi bật?">Giám Thị AI v5.0?</button>
+                    <button type="button" class="ai-prompt-chip" data-question="Kỹ năng và học vấn của Hồ Tiến Phát?">Kỹ năng &amp; HUTECH?</button>
+                    <button type="button" class="ai-prompt-chip" data-question="Kiến trúc 3D của trang portfolio này hoạt động thế nào?">Kiến trúc 3D 6 Hồi?</button>
+                    <button type="button" class="ai-prompt-chip" data-question="Thông tin liên hệ, CV và Lab Archive?">CV &amp; Liên hệ?</button>
+                </div>
+                <div id="aiConciergeMessages" class="ai-messages-box">
+                    <div class="ai-bubble ai-bubble-assistant">
+                        <div class="ai-bubble-content">Chào bạn! Hỏi mình bất kỳ điều gì về <strong>Hồ Tiến Phát (Lake Fot)</strong>, các dự án live, kỹ năng công nghệ hay kiến trúc WebGL 3D của trang này nhé ✨</div>
+                    </div>
+                </div>
+                <div class="ai-input-row">
+                    <input type="text" id="aiConciergeInput" class="cmd-search-input" placeholder="Nhập câu hỏi về Lake Fot..." autocomplete="off">
+                    <button type="button" id="aiConciergeSendBtn" class="panel-action-btn primary" aria-label="Gửi câu hỏi">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./js/main.js"></script>
 </body>
 
 </html>

@@ -1,0 +1,28 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lakefot-ai-concierge",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-06",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1,
+    "logs": {
+      "enabled": true,
+      "invocation_logs": true
+    },
+    "traces": {
+      "enabled": true
+    }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://fotfolio.vercel.app,https://hotienphat.github.io"
+  },
+  "env": {
+    "dev": {
+      "vars": {
+        "ALLOWED_ORIGINS": "https://fotfolio.vercel.app,https://hotienphat.github.io,http://localhost:8080,http://127.0.0.1:8080,http://localhost:4173,http://127.0.0.1:4173"
+      }
+    }
+  }
+}
