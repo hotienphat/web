@@ -812,39 +812,46 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
 
         const screenMat = new THREE.MeshStandardMaterial({
             map: tex,
-            roughness: 0.24,
-            metalness: 0.12,
+            roughness: 0.36,
+            metalness: 0.08,
             emissive: new THREE.Color(0xffffff),
             emissiveMap: tex,
-            emissiveIntensity: 0.30,
+            emissiveIntensity: 0.08,
+            transparent: true,
+            opacity: 0.22,
+            depthWrite: false,
             side: THREE.FrontSide
         });
         const screenMesh = new THREE.Mesh(screenGeo, screenMat);
         screenMesh.position.z = 0.02;
         mGroup.add(screenMesh);
 
-        // Brushed satin frame rails (restrained, zero neon glare behind UI)
+        // Brushed satin frame rails (soft atmospheric hairlines behind UI)
         const railMat = new THREE.MeshStandardMaterial({
             color: monolithRailDark.getHex(),
             emissive: monolithRailDark.getHex(),
-            emissiveIntensity: 0.28,
-            roughness: 0.34,
-            metalness: 0.58
+            emissiveIntensity: 0.10,
+            roughness: 0.38,
+            metalness: 0.52,
+            transparent: true,
+            opacity: 0.38,
+            depthWrite: false
         });
-        const railGeo = new THREE.BoxGeometry(5.0, 0.055, 0.14);
+        const railGeo = new THREE.BoxGeometry(5.0, 0.045, 0.12);
         const topRail = new THREE.Mesh(railGeo, railMat);
         topRail.position.set(0, 1.46, 0.05);
         const botRail = new THREE.Mesh(railGeo, railMat);
         botRail.position.set(0, -1.46, 0.05);
         mGroup.add(topRail, botRail);
 
-        // Obsidian / Frosted-Celadon stone backplate
+        // Mist-veiled Obsidian / Frosted-Celadon stone backplate
         const backPlateMat = new THREE.MeshStandardMaterial({
             color: monolithBackDark.getHex(),
-            roughness: 0.42,
-            metalness: 0.22,
+            roughness: 0.48,
+            metalness: 0.18,
             transparent: true,
-            opacity: 0.88
+            opacity: 0.26,
+            depthWrite: false
         });
         const backPlate = new THREE.Mesh(new THREE.BoxGeometry(5.1, 3.04, 0.12), backPlateMat);
         backPlate.position.set(0, 0, -0.20);
@@ -2048,19 +2055,22 @@ export function createWorld3D(canvasId = "webgl-stage", options = {}) {
             nodeMesh.instanceMatrix.needsUpdate = true;
         }
 
-        // 5. Act 04 — 3D Project Monoliths clean forward focus lift
+        // 5. Act 04 — 3D Project Monoliths subtle mist-veiled gallery backdrop
         if (act4Group.visible) {
-            const lightEmScale = THREE.MathUtils.lerp(1.0, 0.34, themeBlend);
+            const lightEmScale = THREE.MathUtils.lerp(1.0, 0.36, themeBlend);
             monoliths.forEach((m, idx) => {
                 const u = m.userData;
                 const targetFocus = idx === focusedMonolithIdx ? 1 : 0;
                 u.hoverLerp += (targetFocus - u.hoverLerp) * Math.min(1, dt * 6.5);
                 const h = u.hoverLerp;
-                tmpLift.copy(u.forwardDir).multiplyScalar(h * 1.35);
+                tmpLift.copy(u.forwardDir).multiplyScalar(h * 1.15);
                 m.position.copy(u.basePos).add(tmpLift);
-                m.position.y = (reducedMotion ? 0 : Math.sin(elapsed * 1.2 + idx * 1.4) * 0.16) + h * 0.32;
-                u.railMat.emissiveIntensity = (0.18 + h * 0.16) * lightEmScale;
-                u.screenMat.emissiveIntensity = THREE.MathUtils.lerp(0.16 + h * 0.18, 0.06 + h * 0.10, themeBlend);
+                m.position.y = (reducedMotion ? 0 : Math.sin(elapsed * 1.1 + idx * 1.4) * 0.14) + h * 0.24;
+                u.railMat.emissiveIntensity = (0.06 + h * 0.10) * lightEmScale;
+                u.railMat.opacity = THREE.MathUtils.lerp(0.18 + h * 0.30, 0.14 + h * 0.22, themeBlend);
+                u.screenMat.emissiveIntensity = THREE.MathUtils.lerp(0.03 + h * 0.07, 0.015 + h * 0.035, themeBlend);
+                u.screenMat.opacity = THREE.MathUtils.lerp(0.08 + h * 0.18, 0.05 + h * 0.12, themeBlend);
+                u.backPlateMat.opacity = THREE.MathUtils.lerp(0.14 + h * 0.18, 0.10 + h * 0.12, themeBlend);
             });
         }
 

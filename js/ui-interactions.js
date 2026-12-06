@@ -246,13 +246,13 @@ export function initIntroAndHeroEntrance({ onStartAudio, onTriggerLanyard }) {
             if (introOverlay && introOverlay.parentNode) introOverlay.remove();
             window.__introFinished = true;
             window.dispatchEvent(new CustomEvent("intro:finished"));
-        }, 520);
+        }, 420);
     }
 
     introOverlay.addEventListener("pointerdown", onIntroPointerGesture);
     introOverlay.addEventListener("click", onIntroPointerGesture);
     window.addEventListener("keydown", onIntroKeydown);
-    autoDismissTimer = setTimeout(() => finishStartup(false), 900);
+    autoDismissTimer = setTimeout(() => finishStartup(false), 520);
 }
 
 export function initThemeController(world3D) {
@@ -738,12 +738,13 @@ export function initTelemetryHud({ world3D, scrollToTarget }) {
     let lastZText = "";
     let lastFillPct = "";
 
-    function updateTelemetry(progress, cameraZ) {
+    function updateTelemetry(progress, cameraZ, activeProgress = progress) {
         const clamped = Math.max(0, Math.min(1, Number(progress) || 0));
+        const activeClamped = Math.max(0, Math.min(1, Number(activeProgress ?? progress) || 0));
         let activeIndex = 0;
         for (let i = 0; i < actsConfig.length; i++) {
             const [minP, maxP] = actsConfig[i].range;
-            if (clamped >= minP && (clamped < maxP || i === actsConfig.length - 1)) {
+            if (activeClamped >= minP && (activeClamped < maxP || i === actsConfig.length - 1)) {
                 activeIndex = i;
                 break;
             }

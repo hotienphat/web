@@ -658,10 +658,18 @@ function bootPortfolioExperience() {
         return 0;
     }
 
+    function computeUiActiveProgress(scrollY) {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const focalOffset = Math.round(window.innerHeight * 0.28);
+        const uiProbeY = scrollY <= 2 ? 0 : Math.min(maxScroll, scrollY + focalOffset);
+        return computeCalibratedScrollProgress(uiProbeY);
+    }
+
     function syncGlobalScroll(scrollY = window.scrollY, opts = {}) {
         const progress = computeCalibratedScrollProgress(scrollY);
+        const uiProgress = computeUiActiveProgress(scrollY);
         world3D.setScrollProgress(progress, opts);
-        telemetry.updateTelemetry(progress, world3D.getCameraZ());
+        telemetry.updateTelemetry(progress, world3D.getCameraZ(), uiProgress);
         if (header) header.classList.toggle("scrolled", scrollY > 45);
     }
 
@@ -794,7 +802,7 @@ function bootPortfolioExperience() {
         if (simTimeMs - lastTelemetryTs > 90) {
             lastTelemetryTs = simTimeMs;
             lastProgress = computeCalibratedScrollProgress(window.scrollY);
-            telemetry.updateTelemetry(lastProgress, world3D.getCameraZ());
+            telemetry.updateTelemetry(lastProgress, world3D.getCameraZ(), computeUiActiveProgress(window.scrollY));
         }
     });
 
